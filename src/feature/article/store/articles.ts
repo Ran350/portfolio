@@ -78,6 +78,14 @@ const FutureNote: Article["hosting"] = {
 
 export const articles: Article[] = [
   {
+    publishedAt: "2026-11-27",
+    url: "https://qiita.com/Ran350/items/a4631277121593b8d3ea",
+    title: "Even G2スマートグラスで外出先から自宅のClaude Codeと会話する",
+    description:
+      "スマートグラス Even Realities G2 から、自宅のPCで動くClaude Codeを外出先でも操作できるよう、Cloudflare Zero Trustで公開URLを使わずに接続する構成を紹介しました。",
+    hosting: Qiita,
+  },
+  {
     publishedAt: "2026-11-20",
     url: "https://www.vuls.biz/blog/php-security-release-20261119-detection",
     title:
