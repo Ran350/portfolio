@@ -74,7 +74,7 @@ export const employments: {
     dateFrom: "2025/4",
     dateTo: "現在",
     title: "フューチャー株式会社",
-    descriptions: ["脆弱性管理サービス FutureVuls の開発"],
+    descriptions: ["脆弱性管理SaaSの開発"],
   },
   {
     dateFrom: "2022/1",

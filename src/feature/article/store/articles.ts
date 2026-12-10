@@ -1,7 +1,7 @@
 export const TAGS = [
   "セキュリティ",
+  "脆弱性",
   "2038年問題",
-  "FutureVuls",
   "研究",
   "参加記",
   "登壇",
@@ -114,7 +114,7 @@ export const articles: Article[] = [
       "PHPのセキュリティリリース2026/11/19：今すぐ取るべき対応とFutureVulsでの確認手順",
     description:
       "2026年11月19日に公開されたPHPのセキュリティリリースについて、Critical 7件を含む17件の脆弱性への対応と、FutureVulsでの検知状況・確認手順を紹介しました。",
-    tags: ["セキュリティ", "FutureVuls"],
+    tags: ["セキュリティ", "脆弱性"],
     hosting: FutureVulsBlog,
   },
   {
@@ -123,7 +123,7 @@ export const articles: Article[] = [
     title: "NGINX2Shell：今すぐ取るべき対応とFutureVulsでの確認手順",
     description:
       "nginxの脆弱性「NGINX2Shell」（CVE-2026-123007）について、今すぐ取るべき対応と、FutureVulsでの検知状況・確認手順を紹介しました。",
-    tags: ["セキュリティ", "FutureVuls"],
+    tags: ["セキュリティ", "脆弱性"],
     hosting: FutureVulsBlog,
   },
   {
@@ -133,7 +133,7 @@ export const articles: Article[] = [
       "CSS2026でデモ発表しました Part 2――curlでインストールした実行ファイルの構成識別",
     description:
       "CSS2026（コンピュータセキュリティシンポジウム2026）のデモンストレーションセッションにて、パッケージマネージャーで管理されていない実行ファイルの構成識別についてポスター発表しました。",
-    tags: ["セキュリティ", "FutureVuls", "研究"],
+    tags: ["セキュリティ", "脆弱性", "研究"],
     hosting: FutureVulsBlog,
   },
   {
@@ -143,7 +143,7 @@ export const articles: Article[] = [
       "C/C++のライブラリ構成管理はなぜ難しいのか。同梱ライブラリのバージョンをソースから同定する",
     description:
       "FutureVulsの「C/C++ライブラリ構成識別」機能について、ソースコードを直接取り込んだライブラリのバージョンをハッシュ照合で同定する仕組みと実行例を紹介しました。",
-    tags: ["セキュリティ", "FutureVuls"],
+    tags: ["セキュリティ", "脆弱性"],
     hosting: FutureVulsBlog,
   },
   {
@@ -161,7 +161,7 @@ export const articles: Article[] = [
     title: "【Advanced Vol.2】市場価値を追求。ITコンサルで挑むSaaS開発",
     description:
       "フューチャー株式会社の公式note「未来報」の新卒アドバンスト採用インタビューシリーズ【Advanced】にて、就職活動の軸やFutureVulsチームでの業務についてインタビューいただきました。",
-    tags: ["メディア", "FutureVuls"],
+    tags: ["メディア"],
     hosting: FutureNote,
   },
   {
