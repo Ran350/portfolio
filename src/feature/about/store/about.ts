@@ -71,6 +71,12 @@ export const employments: {
   descriptions: string[];
 }[] = [
   {
+    dateFrom: "2025/4",
+    dateTo: "現在",
+    title: "フューチャー株式会社",
+    descriptions: ["脆弱性管理SaaSの開発"],
+  },
+  {
     dateFrom: "2022/1",
     dateTo: "2024/5",
     title: "株式会社80&Company",

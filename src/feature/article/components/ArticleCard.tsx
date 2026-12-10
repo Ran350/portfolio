@@ -1,5 +1,8 @@
 import { FC, ReactNode } from "react";
 
+import { Tag } from "../store/articles";
+import { TagLink } from "./TagLink";
+
 const Link: FC<{
   href: string;
   children: ReactNode;
@@ -19,6 +22,8 @@ type Props = {
   url: string;
   title: string;
   description: string;
+  tags: Tag[];
+  selectedTag?: Tag | null;
   hosting: {
     name: string;
     img: string;
@@ -43,6 +48,17 @@ export const ArticleCard: FC<Props> = (props) => (
       </Link>
 
       <p className="text-sm text-gray-500">{props.description}</p>
+
+      <div className="flex flex-wrap gap-2">
+        {props.tags.map((tag) => (
+          <TagLink
+            key={tag}
+            tag={tag}
+            label={`#${tag}`}
+            active={props.selectedTag === tag}
+          />
+        ))}
+      </div>
 
       <div className="flex gap-2">
         <img
