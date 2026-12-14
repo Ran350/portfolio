@@ -34,7 +34,8 @@ jobs:
             }
 
             if (!pr) {
-              core.setFailed('No PR found for workflow_run');
+              core.notice('No PR found for workflow_run; skipping auto-merge');
+              core.setOutput('skip', 'true');
               return;
             }
             const htmlUrl = pr.html_url || `https://github.com/${context.repo.owner}/${context.repo.repo}/pull/${pr.number}`;
@@ -42,6 +43,8 @@ jobs:
             core.setOutput('number', pr.number);
 
       - name: Ensure Dependabot PR
+        id: check
+        if: steps.pr.outputs.skip != 'true'
         uses: actions/github-script@v9
         with:
           script: |
@@ -52,13 +55,16 @@ jobs:
               pull_number: prNumber,
             });
             if (pr.user.login !== 'dependabot[bot]') {
-              core.setFailed(`Not a Dependabot PR: ${pr.user.login}`);
+              core.notice(`Not a Dependabot PR (${pr.user.login}); skipping auto-merge`);
+              core.setOutput('skip', 'true');
             }
 
       - name: Checkout repository
+        if: steps.pr.outputs.skip != 'true' && steps.check.outputs.skip != 'true'
         uses: actions/checkout@v7
 
       - name: Enable auto-merge
+        if: steps.pr.outputs.skip != 'true' && steps.check.outputs.skip != 'true'
         run: gh pr merge --auto --squash "$PR_URL" --repo "$GITHUB_REPOSITORY"
         env:
           PR_URL: ${{ steps.pr.outputs.url }}
