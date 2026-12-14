@@ -96,6 +96,14 @@ export const activities: {
   descriptions: string[];
 }[] = [
   {
+    date: "2026/12",
+    title: "総関西サイバーセキュリティLT大会（第59回）",
+    descriptions: [
+      "特別企画 ワークショップ 登壇",
+      "「脆弱性管理を体感せよ！攻撃デモから学ぶ、資産の把握・優先度判断・パッチ対応」",
+    ],
+  },
+  {
     date: "2026/10",
     title: "コンピュータセキュリティシンポジウム2026（CSS2026）",
     descriptions: [
