@@ -99,6 +99,16 @@ const FutureNote: Article["hosting"] = {
 
 export const articles: Article[] = [
   {
+    publishedAt: "2026-12-18",
+    url: "https://www.vuls.biz/blog/php-security-release-20261217",
+    title:
+      "PHPのセキュリティリリース2026/12/17：今すぐ取るべき対応とFutureVulsでの確認手順",
+    description:
+      "2026年12月17日に公開されたPHPのセキュリティリリースについて、Critical 5件を含む15件の脆弱性への対応と、FutureVulsでの検知状況・確認手順を紹介しました。",
+    tags: ["セキュリティ", "脆弱性"],
+    hosting: FutureVulsBlog,
+  },
+  {
     publishedAt: "2026-11-27",
     url: "https://qiita.com/Ran350/items/a4631277121593b8d3ea",
     title: "Even G2スマートグラスで外出先から自宅のClaude Codeと会話する",
