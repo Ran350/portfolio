@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any */
 
 import { P5CanvasInstance, type Sketch } from "@p5-wrapper/react";
 
