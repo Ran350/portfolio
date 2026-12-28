@@ -1,71 +1,30 @@
-name: Auto-merge Dependabot PRs
-on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
+name: Dependabot auto-merge
 
-permissions:
-  contents: write
-  pull-requests: write
+on: pull_request
+
+permissions: {}
 
 jobs:
   auto-merge:
-    if: >
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'Ran350/portfolio'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
-      - name: Get PR
-        id: pr
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const prs = context.payload.workflow_run.pull_requests;
-            let pr = prs && prs.length > 0 ? prs[0] : null;
-
-            if (!pr) {
-              const { data: pullRequests } = await github.rest.pulls.list({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                head: `${context.repo.owner}:${context.payload.workflow_run.head_branch}`,
-                state: 'open'
-              });
-              pr = pullRequests.length > 0 ? pullRequests[0] : null;
-            }
-
-            if (!pr) {
-              core.notice('No PR found for workflow_run; skipping auto-merge');
-              core.setOutput('skip', 'true');
-              return;
-            }
-            const htmlUrl = pr.html_url || `https://github.com/${context.repo.owner}/${context.repo.repo}/pull/${pr.number}`;
-            core.setOutput('url', htmlUrl);
-            core.setOutput('number', pr.number);
-
-      - name: Ensure Dependabot PR
-        id: check
-        if: steps.pr.outputs.skip != 'true'
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const prNumber = ${{ steps.pr.outputs.number }};
-            const { data: pr } = await github.rest.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: prNumber,
-            });
-            if (pr.user.login !== 'dependabot[bot]') {
-              core.notice(`Not a Dependabot PR (${pr.user.login}); skipping auto-merge`);
-              core.setOutput('skip', 'true');
-            }
-
-      - name: Checkout repository
-        if: steps.pr.outputs.skip != 'true' && steps.check.outputs.skip != 'true'
-        uses: actions/checkout@v7
-
+      # 必須チェックが通った時点でマージされる。メジャー更新は手動で判断する
       - name: Enable auto-merge
-        if: steps.pr.outputs.skip != 'true' && steps.check.outputs.skip != 'true'
-        run: gh pr merge --auto --squash "$PR_URL" --repo "$GITHUB_REPOSITORY"
         env:
-          PR_URL: ${{ steps.pr.outputs.url }}
-          GH_TOKEN: ${{ secrets.DEPENDABOT_AUTO_MERGE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          commits=$(gh pr view "$PR_URL" --json commits --jq '.commits[] | .messageBody')
+          if ! grep -q '^updated-dependencies:' <<< "$commits"; then
+            echo "::notice::Dependabot の更新情報がないため手動で確認してください"
+          elif grep -q 'update-type: version-update:semver-major' <<< "$commits"; then
+            echo "::notice::メジャー更新のため手動で確認してください"
+          else
+            gh pr merge "$PR_URL" --auto --squash --match-head-commit "$HEAD_SHA"
+          fi

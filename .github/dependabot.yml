@@ -7,6 +7,14 @@ updates:
       day: "monday"
       time: "19:00"
       timezone: "Asia/Tokyo"
+    # 公開直後の版を避ける（セキュリティ更新には適用されない）
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     commit-message:
       prefix: "deps"
     labels:
@@ -20,6 +28,14 @@ updates:
       day: "monday"
       time: "19:00"
       timezone: "Asia/Tokyo"
+    # 公開直後の版を避ける（セキュリティ更新には適用されない）
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     commit-message:
       prefix: "ci"
     labels:
