@@ -39,7 +39,7 @@ export const ArticleCard: FC<Props> = (props) => (
         </Link>
       </span>
 
-      <p className="text-sm text-gray-400">{props.publishedAt}</p>
+      <p className="text-sm text-gray-500">{props.publishedAt}</p>
 
       <Link href={props.url}>
         <h2 className="font-semibold text-lg text-gray-600 underline hover:text-cyan-600">
@@ -66,7 +66,7 @@ export const ArticleCard: FC<Props> = (props) => (
           alt={props.hosting.imgAlt}
           className="w-5 h-5"
         />
-        <p className="text-sm text-gray-400">{props.hosting.name}</p>
+        <p className="text-sm text-gray-500">{props.hosting.name}</p>
       </div>
     </div>
   </div>

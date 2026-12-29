@@ -12,7 +12,7 @@ export const Chronology = ({
   descriptions,
 }: Props) => (
   <div>
-    <p className="text-gray-400 text-sm">
+    <p className="text-gray-500 text-sm">
       {dateFrom}
       {dateTo && <> 〜 {dateTo}</>}
     </p>

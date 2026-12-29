@@ -1,7 +1,12 @@
 @import "tailwindcss";
+@config "../../tailwind.config.js";
 
 html,
 body,
 #__next {
   @apply min-h-screen;
+}
+
+body {
+  background: #faf8f3 url("/cloth.webp") 0 0 / 384px 384px;
 }

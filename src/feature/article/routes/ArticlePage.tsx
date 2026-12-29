@@ -7,7 +7,9 @@ import { articles } from "../store/articles";
 
 export const ArticlePage: FC = () => (
   <Layout>
-    <h1 className="text-3xl font-bold text-center text-aiiro">Articles</h1>
+    <h1 className="mt-20 text-3xl font-bold text-center text-aiiro">
+      Articles
+    </h1>
 
     <div className="lg:mx-32 mx-0 my-8 grid gap-6">
       {/* 静的書き出しでは ?tag= を読めないため、初期 HTML は全件表示にしておく */}
