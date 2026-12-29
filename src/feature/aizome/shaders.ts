@@ -199,7 +199,7 @@ void main() {
   float kept = max(rest.b * .99, white * .95);
   float wet = min(dye, 1.);
   float depth = max(dye + .18 * (shade + thread) * wet, 0.) * (1. - kept);
-  vec3 c = vec3(.982, .975, .955) * light * exp(-depth * vec3(2.5, .98, .55));
+  vec3 c = vec3(.994, .990, .979) * light * exp(-depth * vec3(2.5, .98, .55));
   c += (1. - rest.b) * max(shade, 0.) * .08 * vec3(.5, .8, 1.) * wet;
 
   // 裾の下はページの布へつなぐ

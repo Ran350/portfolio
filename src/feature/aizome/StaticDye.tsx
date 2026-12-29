@@ -13,7 +13,7 @@ export const StaticDye = ({ logo }: { logo: boolean }) => (
     {logo && (
       <svg
         viewBox={RAN_VIEW_BOX.join(" ")}
-        className="absolute left-1/2 -translate-1/2 fill-[#faf8f3]"
+        className="absolute left-1/2 -translate-1/2 fill-[#fcfbf8]"
         style={{
           top: `${RAN_CENTER_Y * 100}%`,
           width: `min(${RAN_WIDTH.ratio * 100}%, ${RAN_WIDTH.max}px)`,
