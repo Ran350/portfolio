@@ -1,10 +1,25 @@
+import { Zen_Kaku_Gothic_New } from "next/font/google";
 import Link from "next/link";
+import { ReactNode } from "react";
 
 import { Header } from "@/components/Header";
 import { Layout } from "@/components/Layout";
 
 import { ArtStage } from "../components/ArtStage";
 import { arts, ArtSlug } from "../store/arts";
+
+// 日本語の字形は分割して配信されるので、使う分だけ読み込まれる
+const zenKakuGothic = Zen_Kaku_Gothic_New({
+  weight: ["500", "700"],
+  preload: false,
+});
+
+const Row = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="grid grid-cols-[4.5rem_1fr] border-t border-aiiro/25 py-4 text-[15px] leading-[1.7] md:grid-cols-[1fr_2fr]">
+    <dt className="font-bold">{label}</dt>
+    <dd className="text-justify text-pretty">{children}</dd>
+  </div>
+);
 
 export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
   const index = arts.findIndex((art) => art.slug === slug);
@@ -19,19 +34,21 @@ export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
         </ArtStage>
       }
     >
-      <article className="mx-auto mt-20 max-w-2xl">
+      <article
+        className={`mt-20 font-medium text-aiiro ${zenKakuGothic.className}`}
+      >
         <h1 className="sr-only">{art.summary}</h1>
-        <div className="grid gap-6 leading-loose">
-          {art.commentary.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
+
+        <dl className="border-b border-aiiro/25">
+          <Row label="Year">{art.year}</Row>
+          <Row label="About">{art.about}</Row>
+        </dl>
       </article>
 
       <Link
         href={`/arts/${next.slug}`}
         aria-label={`次の作品: ${next.summary}`}
-        className="mt-20 mb-16 block"
+        className="mt-16 mb-16 block"
       >
         <img
           src={next.thumbnail}
