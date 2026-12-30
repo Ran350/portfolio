@@ -10,14 +10,14 @@ import { arts, ArtSlug } from "../store/arts";
 
 // 日本語の字形は分割して配信されるので、使う分だけ読み込まれる
 const zenKakuGothic = Zen_Kaku_Gothic_New({
-  weight: ["500", "700"],
+  weight: ["400", "700"],
   preload: false,
 });
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="grid grid-cols-[4.5rem_1fr] border-t border-aiiro/25 py-4 text-[15px] leading-[1.7] md:grid-cols-[1fr_2fr]">
+  <div className="grid grid-cols-[4.5rem_1fr] border-t border-neutral-900/25 py-4 text-[15px] leading-[1.7] md:grid-cols-[1fr_2fr]">
     <dt className="font-bold">{label}</dt>
-    <dd className="text-justify text-pretty">{children}</dd>
+    <dd className="tracking-[-0.04em]">{children}</dd>
   </div>
 );
 
@@ -35,11 +35,11 @@ export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
       }
     >
       <article
-        className={`mt-20 font-medium text-aiiro ${zenKakuGothic.className}`}
+        className={`mt-20 font-normal text-neutral-900 ${zenKakuGothic.className}`}
       >
         <h1 className="sr-only">{art.summary}</h1>
 
-        <dl className="border-b border-aiiro/25">
+        <dl className="border-b border-neutral-900/25">
           <Row label="Year">{art.year}</Row>
           <Row label="About">{art.about}</Row>
         </dl>
