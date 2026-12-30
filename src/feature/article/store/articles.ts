@@ -73,6 +73,12 @@ const Zenn: Article["hosting"] = {
   imgAlt: "Icon of Zenn.",
 };
 
+const SpeakerDeck: Article["hosting"] = {
+  name: "Speaker Deck",
+  img: "/service/speakerdeck.svg",
+  imgAlt: "Icon of Speaker Deck.",
+};
+
 const Qiita: Article["hosting"] = {
   name: "Qiita",
   img: "/service/qiita.png",
@@ -220,6 +226,16 @@ export const articles: Article[] = [
     },
   },
   {
+    publishedAt: "2024-11-11",
+    url: "https://speakerdeck.com/ran350/2038nian-wen-ti-kasi-tutayoriyahai-jian-chu-turuwozuo-tutexie-wei-xing-ping-jia-sitemitalun-wen-kansai-open-forum-2024",
+    title:
+      "【スライド】2038年問題が思ったよりヤバい。検出ツールを作って脅威性評価してみた論文",
+    description:
+      "Kansai Open Forum 2024 で発表したスライドです。64bit化の落とし穴、脅威性評価、検出ツールについて紹介しました。",
+    tags: ["2038年問題", "登壇"],
+    hosting: SpeakerDeck,
+  },
+  {
     publishedAt: "2024-11-09",
     url: "https://www.k-of.jp/2024/stage/y2k38-discussion",
     title:
@@ -269,6 +285,24 @@ export const articles: Article[] = [
     hosting: HatenaBlog,
   },
 
+  {
+    publishedAt: "2024-08-12",
+    url: "https://speakerdeck.com/ran350/unixyo2038nian-woyue-eteyuke",
+    title: "【スライド】UNIXよ2038年を越えてゆけ",
+    description:
+      "セキュリティ・キャンプ2024 のLTで発表したスライドです。2038年問題が起こる仕組みと、検出ツールについて紹介しました。",
+    tags: ["2038年問題", "登壇"],
+    hosting: SpeakerDeck,
+  },
+  {
+    publishedAt: "2024-05-13",
+    url: "https://speakerdeck.com/ran350/zheng-gui-biao-xian-noredoscui-ruo-xing-wopan-ding-suruvscodekuo-zhang-ji-neng",
+    title: "【スライド】正規表現のReDoS脆弱性を判定するVSCode拡張機能",
+    description:
+      "正規表現のReDoS脆弱性と、recheck を用いてそれを判定する VSCode 拡張機能について紹介したスライドです。",
+    tags: ["セキュリティ", "脆弱性"],
+    hosting: SpeakerDeck,
+  },
   {
     publishedAt: "2024-04-02",
     url: "https://cysec.ise.ritsumei.ac.jp/2024/04/02/4th-kyusec/",
@@ -323,6 +357,16 @@ export const articles: Article[] = [
       "卒論を控えるB4生がスムーズに卒論を執筆し始められるように卒論執筆指南書を作成し、卒論執筆講座で共有した話。",
     tags: ["論文執筆"],
     hosting: CysecLab,
+  },
+  {
+    publishedAt: "2023-11-19",
+    url: "https://speakerdeck.com/ran350/yan-jiu-shi-yong-2038nian-wen-ti-yan-jiu",
+    title:
+      "【スライド】2038年問題の原因となりうるソースコードの自動検出手法の提案と実装",
+    description:
+      "立命館大学サイバーセキュリティ研究室の全体ゼミで発表したスライドです。",
+    tags: ["2038年問題", "研究"],
+    hosting: SpeakerDeck,
   },
   {
     publishedAt: "2023-09-29",

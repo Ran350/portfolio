@@ -30,38 +30,6 @@ export const accounts: {
       alt: "Instagram",
     },
   },
-  {
-    service: "Hatena Blog",
-    url: "https://ran350.hatenablog.jp/",
-    image: {
-      path: "/service/hatenablog.svg",
-      alt: "Hatena Blog",
-    },
-  },
-  {
-    service: "Zenn",
-    url: "https://zenn.dev/ran350",
-    image: {
-      path: "/service/zenn.svg",
-      alt: "Zenn",
-    },
-  },
-  {
-    service: "Speaker Deck",
-    url: "https://speakerdeck.com/ran350",
-    image: {
-      path: "/service/speakerdeck.svg",
-      alt: "Speaker Deck",
-    },
-  },
-  {
-    service: "OpenProcessing",
-    url: "https://openprocessing.org/user/208689",
-    image: {
-      path: "/service/openprocessing.png",
-      alt: "OpenProcessing",
-    },
-  },
 ];
 
 export const employments: {
