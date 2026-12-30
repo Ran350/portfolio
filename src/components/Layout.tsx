@@ -21,7 +21,7 @@ export const Layout = ({ variant = "band", children }: Props) => {
   return (
     <div className={`text-gray-700 min-h-screen ${openSans.className}`}>
       <DyedCloth variant={variant}>
-        <Header />
+        <Header logo={variant !== "hero"} />
       </DyedCloth>
       <main className="relative xl:px-60 lg:px-32 md:px-16 px-4">
         {children}
