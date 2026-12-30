@@ -5,7 +5,7 @@ import { BAKE, DYE, MAX_BLOTS, MAX_METEORS, VERTEX } from "./shaders";
 export const HEM_MARGIN = 58;
 
 /** 5 回の浸しの間隔、1 回が止まるまで、青く落ち着くまでの秒数 */
-const DIP = { count: 5, interval: 0.5, duration: 1.7, oxidize: 0.8 };
+const DIP = { count: 5, interval: 0.35, duration: 1.7, oxidize: 0.8 };
 export const DYED_AT =
   DIP.interval * (DIP.count - 1) + DIP.duration + DIP.oxidize;
 

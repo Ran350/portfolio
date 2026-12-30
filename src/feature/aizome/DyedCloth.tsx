@@ -14,7 +14,7 @@ type Props = {
 };
 
 /** 1 回目の浸しがヘッダーを過ぎ、2 回目がかかる頃に文字を白へ変える */
-const TEXT_TURNS_WHITE_AT = 0.6;
+const TEXT_TURNS_WHITE_AT = 0.45;
 
 /** 右上から左下へ流れる向き */
 const randomAngle = () => Math.PI - 0.32 - 0.3 * Math.random();
