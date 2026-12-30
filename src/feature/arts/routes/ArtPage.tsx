@@ -21,9 +21,7 @@ export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
     >
       <article className="mx-auto mt-20 max-w-2xl">
         <h1 className="sr-only">{art.summary}</h1>
-        <p className="text-sm text-gray-600">{art.hint}</p>
-
-        <div className="mt-8 grid gap-6 leading-loose">
+        <div className="grid gap-6 leading-loose">
           {art.commentary.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
