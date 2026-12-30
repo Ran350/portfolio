@@ -16,12 +16,12 @@ const findArt = async ({ params }: Props) => {
 };
 
 export const generateMetadata = async (props: Props) => {
-  const { slug, title, summary, thumbnail } = await findArt(props);
+  const { slug, summary, thumbnail } = await findArt(props);
   return createMetadata({
-    title: `${title} | Ran350`,
+    title: "Ran350 | Arts",
     description: summary,
     path: `/arts/${slug}`,
-    image: { url: thumbnail, width: 1200, height: 750, alt: title },
+    image: { url: thumbnail, width: 1200, height: 750, alt: summary },
   });
 };
 

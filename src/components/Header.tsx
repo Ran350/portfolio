@@ -23,7 +23,7 @@ export const Header = ({ logo }: Props) => (
 
     <nav className="ml-auto flex gap-6 md:gap-8 md:text-lg text-base">
       <Link href="/">about</Link>
-      <Link href="/article">article</Link>
+      <Link href="/article">articles</Link>
       <Link href="/arts">arts</Link>
     </nav>
   </header>
