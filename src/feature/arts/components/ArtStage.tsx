@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 
 import { DyedCloth } from "@/feature/aizome/DyedCloth";
+import { KasuriCloth } from "@/feature/kasuri/KasuriCloth";
 import { ShadowRan } from "@/feature/shadow/ShadowRan";
 
 import { ArtSlug } from "../store/arts";
@@ -22,6 +23,8 @@ export const ArtStage = ({ slug, height, children }: Props) => {
           {children}
         </DyedCloth>
       );
+    case "kasuri":
+      return <KasuriCloth height={height}>{children}</KasuriCloth>;
     case "shadow":
       return <ShadowRan height={height}>{children}</ShadowRan>;
   }
