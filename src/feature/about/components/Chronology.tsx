@@ -12,7 +12,7 @@ export const Chronology = ({
   descriptions,
 }: Props) => (
   <div>
-    <p className="text-gray-400 text-sm">
+    <p className="text-gray-600 text-sm">
       {dateFrom}
       {dateTo && <> 〜 {dateTo}</>}
     </p>
@@ -22,7 +22,7 @@ export const Chronology = ({
         {title}
       </h2>
 
-      <div className="md:text-base text-sm text-gray-500">
+      <div className="md:text-base text-sm text-gray-600">
         {descriptions.map((description) => (
           <p key={description}>{description}</p>
         ))}

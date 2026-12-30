@@ -4,7 +4,6 @@ import { Layout } from "@/components/Layout";
 
 import { CardList } from "../components/CardList";
 import { ChronologyList } from "../components/ChronologyList";
-import { HeroHeader } from "../components/HeroHeader";
 import { PersonJsonLd } from "../components/PersonJsonLd";
 import { Section } from "../components/Section";
 import { SnsList } from "../components/SnsList";
@@ -16,14 +15,11 @@ import {
 } from "../store/about";
 
 export const AboutPage: FC = () => (
-  <Layout>
+  <Layout variant="hero">
     <PersonJsonLd />
     <h1 className="sr-only">Ran350 Portfolio</h1>
 
-    <div className="my-12">
-      <div className="mx-auto mb-8">
-        <HeroHeader />
-      </div>
+    <div className="mt-16 mb-12">
       <SnsList />
     </div>
 

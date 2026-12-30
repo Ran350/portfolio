@@ -1,21 +1,29 @@
-import { Telex } from "next/font/google";
-
 import Link from "next/link";
 
-const telex = Telex({
-  subsets: ["latin"],
-  weight: "400",
-});
+import { RAN_PATH, RAN_VIEW_BOX } from "@/feature/aizome/ran";
 
-export const Header = () => (
+type Props = {
+  /** 左上に小さい RAN を置く。中央に大きな RAN があるページでは重複するので出さない */
+  logo: boolean;
+};
+
+export const Header = ({ logo }: Props) => (
   <header className="xl:px-60 lg:px-32 md:px-16 px-4 h-16 flex items-center justify-between">
-    <Link href="/">
-      <p className={`text-xl ${telex.className}`}>Ran350</p>
-    </Link>
+    {logo && (
+      <Link href="/" aria-label="Ran350 トップページ" className="py-3">
+        <svg
+          viewBox={RAN_VIEW_BOX.join(" ")}
+          aria-hidden="true"
+          className="h-5 w-auto fill-current"
+        >
+          <path d={RAN_PATH} />
+        </svg>
+      </Link>
+    )}
 
-    <div className="flex gap-8 md:text-lg text-base">
+    <nav className="ml-auto flex gap-8 md:text-lg text-base">
       <Link href="/">about</Link>
       <Link href="/article">article</Link>
-    </div>
+    </nav>
   </header>
 );

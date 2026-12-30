@@ -31,7 +31,7 @@ type Props = {
   };
 };
 export const ArticleCard: FC<Props> = (props) => (
-  <div className="border border-gray-300 rounded-lg h-auto w-full">
+  <div className="bg-white border border-gray-300 rounded-lg h-auto w-full">
     <div className="p-4 flex flex-col gap-3 relative">
       <span className="absolute top-3 right-4 w-4 h-4">
         <Link href={props.url}>
@@ -39,7 +39,7 @@ export const ArticleCard: FC<Props> = (props) => (
         </Link>
       </span>
 
-      <p className="text-sm text-gray-400">{props.publishedAt}</p>
+      <p className="text-sm text-gray-500">{props.publishedAt}</p>
 
       <Link href={props.url}>
         <h2 className="font-semibold text-lg text-gray-600 underline hover:text-cyan-600">
@@ -66,7 +66,7 @@ export const ArticleCard: FC<Props> = (props) => (
           alt={props.hosting.imgAlt}
           className="w-5 h-5"
         />
-        <p className="text-sm text-gray-400">{props.hosting.name}</p>
+        <p className="text-sm text-gray-500">{props.hosting.name}</p>
       </div>
     </div>
   </div>
