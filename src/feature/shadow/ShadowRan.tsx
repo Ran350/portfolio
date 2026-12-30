@@ -139,7 +139,14 @@ const runShadow = (canvas: HTMLCanvasElement) => {
 };
 
 /** カーソルを光源にして、幾何学 RAN から影を伸ばす */
-export const ShadowRan = ({ children }: { children?: ReactNode }) => {
+export const ShadowRan = ({
+  height,
+  children,
+}: {
+  /** 高さを決めるクラス */
+  height: string;
+  children?: ReactNode;
+}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -147,7 +154,9 @@ export const ShadowRan = ({ children }: { children?: ReactNode }) => {
   }, []);
 
   return (
-    <div className="relative h-[calc(100svh-8rem)] min-h-90 touch-pan-y overflow-hidden bg-aiiro text-[#fbf9f2] select-none">
+    <div
+      className={`relative touch-pan-y overflow-hidden bg-[#004c71] text-[#fbf9f2] select-none ${height}`}
+    >
       <canvas
         ref={canvasRef}
         aria-hidden="true"

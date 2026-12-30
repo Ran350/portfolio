@@ -7,16 +7,22 @@ import { ArtSlug } from "../store/arts";
 
 type Props = {
   slug: ArtSlug;
-  /** 作品の上に重ねるヘッダー */
-  children: ReactNode;
+  /** 高さを決めるクラス */
+  height: string;
+  /** 作品の上に重ねるもの */
+  children?: ReactNode;
 };
 
-/** 作品を画面いっぱいに動かす */
-export const ArtStage = ({ slug, children }: Props) => {
+/** 作品をその場で動かす */
+export const ArtStage = ({ slug, height, children }: Props) => {
   switch (slug) {
     case "indigo":
-      return <DyedCloth variant="stage">{children}</DyedCloth>;
+      return (
+        <DyedCloth variant="hero" height={height}>
+          {children}
+        </DyedCloth>
+      );
     case "shadow":
-      return <ShadowRan>{children}</ShadowRan>;
+      return <ShadowRan height={height}>{children}</ShadowRan>;
   }
 };
