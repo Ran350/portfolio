@@ -9,6 +9,9 @@ const DIP = { count: 5, interval: 0.5, duration: 1.7, oxidize: 0.8 };
 export const DYED_AT =
   DIP.interval * (DIP.count - 1) + DIP.duration + DIP.oxidize;
 
+/** 最後の浸しが、見た目に止まるまでの秒数。曲線の終わりは 1px も動かないので除く */
+export const SETTLED_AT = DIP.interval * (DIP.count - 1) + DIP.duration * 0.72;
+
 /** 流れ星が減速して、ほぼ落ちきるまでの秒数 */
 const LANDING = 0.48;
 

@@ -2,7 +2,8 @@
 
 import { ReactNode, useEffect, useRef, useState } from "react";
 
-import { createRenderer, DYED_AT, HEM_MARGIN } from "./renderer";
+import { createRenderer, DYED_AT, HEM_MARGIN, SETTLED_AT } from "./renderer";
+import { RAN_WIDTH } from "./ran";
 import { StaticDye } from "./StaticDye";
 
 type Props = {
@@ -36,7 +37,8 @@ const runDyeing = (
   let hem = 0;
   let dye = animated ? 0 : DYED_AT;
   let time = 1;
-  let nextStar = time + DYED_AT + 1.2;
+  // 最初の 1 つは、染め終わった直後に流す
+  let nextStar = time + SETTLED_AT + 0.1;
   let frame = 0;
   let last = 0;
   let dyed = false;
@@ -56,10 +58,12 @@ const runDyeing = (
     time += delta;
     dye = Math.min(DYED_AT, dye + delta);
     if (time > nextStar) {
-      const to = {
-        x: width * (0.1 + 0.6 * Math.random()),
-        y: hem * (0.26 + 0.6 * Math.random()),
-      };
+      const x = width * (0.1 + 0.6 * Math.random());
+      // 頭が RAN に隠れないよう、ロゴと重なる幅では下側に落とす
+      const logoWidth = Math.min(width * RAN_WIDTH.ratio, RAN_WIDTH.max);
+      const underLogo = Math.abs(x - width / 2) < logoWidth / 2 + 12;
+      const top = underLogo ? 0.76 : 0.3;
+      const to = { x, y: hem * (top + (0.87 - top) * Math.random()) };
       renderer.shoot(to, randomAngle(), time, 0.8);
       nextStar = time + 5 + 3 * Math.random();
     }
