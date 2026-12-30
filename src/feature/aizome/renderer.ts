@@ -4,9 +4,13 @@ import { BAKE, DYE, MAX_BLOTS, MAX_METEORS, VERTEX } from "./shaders";
 /** 裾の揺れとにじみのため、染まる高さより下に足す余白 (CSS px) */
 export const HEM_MARGIN = 58;
 
-/** 5 回の浸しの間隔と、1 回が止まるまでの秒数 */
-const DIP = { count: 5, interval: 0.5, duration: 1.7 };
-export const DYED_AT = DIP.interval * (DIP.count - 1) + DIP.duration;
+/** 5 回の浸しの間隔、1 回が止まるまで、青く落ち着くまでの秒数 */
+const DIP = { count: 5, interval: 0.5, duration: 1.7, oxidize: 0.8 };
+export const DYED_AT =
+  DIP.interval * (DIP.count - 1) + DIP.duration + DIP.oxidize;
+
+/** 流れ星が減速して、ほぼ落ちきるまでの秒数 */
+const LANDING = 0.48;
 
 /** これを超える大画面では等倍で描く */
 const MAX_PIXELS = 6_000_000;
@@ -203,7 +207,7 @@ export const createRenderer = (
       meteors.set([to.x - dx, to.y - dy, dx, dy], nextMeteor * 4);
       meteorTimes[nextMeteor] = time;
       nextMeteor = (nextMeteor + 1) % MAX_METEORS;
-      blots.set([to.x, to.y, time + 0.5, size], nextBlot * 4);
+      blots.set([to.x, to.y, time + LANDING, size], nextBlot * 4);
       nextBlot = (nextBlot + 1) % MAX_BLOTS;
     },
 
