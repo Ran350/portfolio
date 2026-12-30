@@ -10,6 +10,7 @@ export const Footer = () => (
       <div className="ml-auto w-fit flex flex-col md:flex-row md:gap-8">
         <Link href="/">about</Link>
         <Link href="/article">article</Link>
+        <Link href="/arts">arts</Link>
       </div>
     </div>
   </footer>

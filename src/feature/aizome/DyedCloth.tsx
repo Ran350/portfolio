@@ -7,10 +7,13 @@ import { RAN_WIDTH } from "./ran";
 import { StaticDye } from "./StaticDye";
 
 type Props = {
-  /** hero は RAN を染め残して浸し重ねる。band は染め上がった細い帯だけを敷く */
-  variant: "hero" | "band";
+  /**
+   * hero は RAN を染め残して浸し重ねる。stage はそれを画面いっぱいに広げる。
+   * band は染め上がった細い帯だけを敷く
+   */
+  variant: "hero" | "stage" | "band";
   /** 布の上に置く内容。染まると白い文字になる */
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 /** 1 回目の浸しがヘッダーを過ぎ、2 回目がかかる頃に文字を白へ変える */
@@ -149,9 +152,15 @@ const runDyeing = (
   };
 };
 
+const HEIGHT = {
+  hero: "h-[min(70vw,440px)] select-none",
+  stage: "h-[calc(100svh-12rem)] min-h-90 select-none",
+  band: "h-24",
+};
+
 /** ページの布の上端を、藍に染める */
 export const DyedCloth = ({ variant, children }: Props) => {
-  const hero = variant === "hero";
+  const hero = variant !== "band";
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [dyed, setDyed] = useState(!hero);
@@ -174,7 +183,7 @@ export const DyedCloth = ({ variant, children }: Props) => {
       data-dyed={dyed}
       className={`aizome relative touch-pan-y transition-colors duration-500 ${
         dyed ? "text-[#fbf9f2]" : "text-[#003c5a]"
-      } ${hero ? "h-[min(70vw,440px)] select-none" : "h-24"}`}
+      } ${HEIGHT[variant]}`}
     >
       {(failed || !hero) && <StaticDye logo={hero} />}
       {hero && (

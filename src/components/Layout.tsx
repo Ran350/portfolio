@@ -15,15 +15,19 @@ const openSans = Open_Sans({
 type Props = {
   /** ヘッダーの背景。hero はトップ用の大きな藍染、band は細い帯 */
   variant?: ComponentProps<typeof DyedCloth>["variant"];
+  /** 帯の代わりにページの上端へ置くもの。ヘッダーも含める */
+  top?: ReactNode;
   children: ReactNode;
 };
 
-export const Layout = ({ variant = "band", children }: Props) => {
+export const Layout = ({ variant = "band", top, children }: Props) => {
   return (
     <div className={`text-gray-700 min-h-screen ${openSans.className}`}>
-      <DyedCloth variant={variant}>
-        <Header logo={variant !== "hero"} />
-      </DyedCloth>
+      {top ?? (
+        <DyedCloth variant={variant}>
+          <Header logo={variant !== "hero"} />
+        </DyedCloth>
+      )}
       <main className="relative [-webkit-tap-highlight-color:transparent] xl:px-60 lg:px-32 md:px-16 px-4">
         {variant === "hero" ? (
           <BleedingCloth>{children}</BleedingCloth>

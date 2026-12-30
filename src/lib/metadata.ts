@@ -18,10 +18,13 @@ export const createMetadata = ({
   title,
   description,
   path,
+  image,
 }: {
   title: string;
   description: string;
   path: string;
+  /** 共有されたときに大きく出す画像。省略するとアイコンを小さく出す */
+  image?: { url: string; width: number; height: number; alt: string };
 }): Metadata => ({
   title,
   description,
@@ -33,14 +36,14 @@ export const createMetadata = ({
     url: path,
     title,
     description,
-    images: [OG_IMAGE],
+    images: [image ?? OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: image ? "summary_large_image" : "summary",
     site: "@ran350jp",
     creator: "@ran350jp",
     title,
     description,
-    images: [OG_IMAGE.url],
+    images: [(image ?? OG_IMAGE).url],
   },
 });
