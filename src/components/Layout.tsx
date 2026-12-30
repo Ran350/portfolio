@@ -1,6 +1,7 @@
 import { Open_Sans } from "next/font/google";
 import { ComponentProps, ReactNode } from "react";
 
+import { BleedingCloth } from "@/feature/aizome/BleedingCloth";
 import { DyedCloth } from "@/feature/aizome/DyedCloth";
 
 import { Footer } from "../components/Footer";
@@ -23,8 +24,12 @@ export const Layout = ({ variant = "band", children }: Props) => {
       <DyedCloth variant={variant}>
         <Header logo={variant !== "hero"} />
       </DyedCloth>
-      <main className="relative xl:px-60 lg:px-32 md:px-16 px-4">
-        {children}
+      <main className="relative [-webkit-tap-highlight-color:transparent] xl:px-60 lg:px-32 md:px-16 px-4">
+        {variant === "hero" ? (
+          <BleedingCloth>{children}</BleedingCloth>
+        ) : (
+          children
+        )}
       </main>
       <Footer />
     </div>

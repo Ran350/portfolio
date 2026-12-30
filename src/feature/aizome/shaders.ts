@@ -5,16 +5,8 @@ void main() {
   gl_Position = vec4(v * 2. - 1., 0., 1.);
 }`;
 
-const COMMON = `#version 300 es
-precision highp float;
-precision highp int;
-#define S smoothstep
-uniform vec2 uSize;    // canvas の大きさ (CSS px)
-uniform float uScale;  // CSS px あたりの描画 px
-uniform float uHem;    // 染まる高さ (CSS px)
-uniform float uPx;     // 星の大きさの単位
-
-float hash(vec2 p) {
+/** 乱数と、なめらかなノイズ */
+export const NOISE = `float hash(vec2 p) {
   uvec2 q = uvec2(ivec2(floor(p + .001)) + 9999);
   uint a = q.x * 2246822519u ^ q.y * 3266489917u;
   a ^= a >> 15; a *= 2654435761u;
@@ -37,7 +29,18 @@ float fbm(vec2 p) {
   }
   return s;
 }
-// 鹿の子絞りのような、中心に色が残る白い粒
+`;
+
+const COMMON = `#version 300 es
+precision highp float;
+precision highp int;
+#define S smoothstep
+uniform vec2 uSize;    // canvas の大きさ (CSS px)
+uniform float uScale;  // CSS px あたりの描画 px
+uniform float uHem;    // 染まる高さ (CSS px)
+uniform float uPx;     // 星の大きさの単位
+
+${NOISE}// 鹿の子絞りのような、中心に色が残る白い粒
 float knot(vec2 d, float r, float seed) {
   float l = length(d) * (1. + .09 * sin(atan(d.y, d.x) * 7. + seed));
   return S(r + .6, r - .6, l) * mix(1., S(r * .14, r * .45, l), S(1.8, 2.3, r));
