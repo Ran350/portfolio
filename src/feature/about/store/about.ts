@@ -295,7 +295,7 @@ export const developments: {
       alt: "CyTeX",
     },
     tags: ["LaTeX", "GitHub-Codespaces"],
-    href: "https://github.com/Ran350/redos-checker-for-vscode",
+    href: "https://github.com/cysec-lab/CyTeX",
   },
   {
     title: "MSZN Project | 見せ算",
