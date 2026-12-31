@@ -251,6 +251,15 @@ export const articles: Article[] = [
     },
   },
   {
+    publishedAt: "2024-10-14",
+    url: "https://speakerdeck.com/ran350/yan-jiu-shi-yong-2038nian-wen-ti-yan-jiu",
+    title: "2038年問題の原因となりうるソースコードの自動検出手法の提案と実装",
+    description:
+      "立命館大学サイバーセキュリティ研究室の全体ゼミで発表したスライドです。",
+    tags: ["2038年問題", "研究", "スライド"],
+    hosting: SpeakerDeck,
+  },
+  {
     publishedAt: "2024-09-15",
     url: "https://ipsj.ixsq.nii.ac.jp/ej/?action=pages_view_main&active_action=repository_view_main_item_detail&item_id=239377&item_no=1&page_id=13&block_id=8",
     title: " 32bitを超えるtime_t型を持つ環境における2038年問題とその検出",
@@ -358,15 +367,6 @@ export const articles: Article[] = [
       "卒論を控えるB4生がスムーズに卒論を執筆し始められるように卒論執筆指南書を作成し、卒論執筆講座で共有した話。",
     tags: ["論文執筆"],
     hosting: CysecLab,
-  },
-  {
-    publishedAt: "2023-11-19",
-    url: "https://speakerdeck.com/ran350/yan-jiu-shi-yong-2038nian-wen-ti-yan-jiu",
-    title: "2038年問題の原因となりうるソースコードの自動検出手法の提案と実装",
-    description:
-      "立命館大学サイバーセキュリティ研究室の全体ゼミで発表したスライドです。",
-    tags: ["2038年問題", "研究", "スライド"],
-    hosting: SpeakerDeck,
   },
   {
     publishedAt: "2023-09-29",
