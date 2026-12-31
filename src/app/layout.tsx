@@ -43,10 +43,10 @@ export default function Layout({ children }: { children: ReactNode }) {
         <link
           rel="mask-icon"
           href="/favicons/safari-pinned-tab.svg"
-          color="#000000"
+          color="#062f52"
         />
         <link rel="shortcut icon" href="/favicons/favicon.ico" />
-        <meta name="msapplication-TileColor" content="#ffffff" />
+        <meta name="msapplication-TileColor" content="#062f52" />
         <meta
           name="msapplication-config"
           content="/favicons/browserconfig.xml"
