@@ -27,7 +27,13 @@ export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
 
   return (
     <Layout
-      top={<ArtStage slug={slug} height="h-[calc(100svh-14rem)] min-h-90" />}
+      top={
+        // 作品の上では指の動きを作品に渡し、ページは動かさない。
+        // 上下に必ず余白が残る高さにして、そこからスクロールできるようにする
+        <div className="touch-none">
+          <ArtStage slug={slug} height="h-[calc(100svh-14rem)] min-h-56" />
+        </div>
+      }
     >
       <article
         className={`mt-20 font-normal text-neutral-900 ${zenKakuGothic.className}`}

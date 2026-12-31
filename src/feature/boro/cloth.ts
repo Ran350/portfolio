@@ -8,6 +8,12 @@ const GRAVITY = 2700;
 /** つまむ範囲と、1 回引いて裂ける範囲 (マス) */
 const GRAB_REACH = 2.6;
 const TEAR_REACH = 13;
+/** 吊った所からの長さが、これより伸びないようにする */
+const TAUT = 1.01;
+/** 布どうしのこすれ。大きいほど、揺れがすぐ収まる */
+const FRICTION = 0.5;
+/** 布が張って、手がこれより先へ離れたら裂け始める (マス) */
+const STRAIN = 4;
 /** 1 回引いて切れるつなぎの上限 */
 const MAX_CUTS = 70;
 /** 切れたつなぎが、残った糸として伸びる長さ */
@@ -26,12 +32,11 @@ type Grab = {
   points: { index: number; dx: number; dy: number; weight: number }[];
   x: number;
   y: number;
-  startX: number;
-  startY: number;
   column: number;
   row: number;
   cuts: number;
-  pulling: boolean;
+  /** 手と、つまんだ布との隔たり (マス) */
+  strain: number;
 };
 
 type Repair = {
@@ -101,7 +106,7 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
   const state = new Float32Array(links).fill(SEWN);
   /** 切れるまでの伸び。上の端は切れないようにする */
   const strength = Float32Array.from(pairs, ([a]) =>
-    a < stride * 4 ? 9 : 0.55 + Math.random() * 0.5
+    a < stride * 4 ? 9 : 0.2 + Math.random() * 0.2
   );
 
   const patches = createPatches(columns, rows);
@@ -137,13 +142,13 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
   let changed = true;
 
   const move = (h: number) => {
-    const damping = Math.exp(-h * 1.7);
+    const damping = Math.exp(-h * 2.2);
     for (let i = stride; i < count; i++) {
       const k = i * 3;
       const x = position[k];
       const y = position[k + 1];
       const z = position[k + 2];
-      const push = wind[i] * (0.25 + inverseMass[i] * 0.5) - z * 16;
+      const push = wind[i] * inverseMass[i] - z * 8;
       position[k] += (x - previous[k]) * damping;
       position[k + 1] += (y - previous[k + 1]) * damping + GRAVITY * h * h;
       position[k + 2] += (z - previous[k + 2]) * damping + push * h * h;
@@ -153,19 +158,23 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
     }
   };
 
-  const follow = ({ points, x, y }: Grab) => {
+  const follow = (hand: Grab) => {
+    const { points, x, y } = hand;
+    let gap = 0;
     const lift = turned ? -46 : 46;
     for (const { index, dx, dy, weight } of points) {
       const k = index * 3;
       const rate = weight * 0.34;
+      gap += Math.hypot(x + dx - position[k], y + dy - position[k + 1]);
       position[k] += (x + dx - position[k]) * rate;
       position[k + 1] += (y + dy - position[k + 1]) * rate;
       position[k + 2] += (lift - position[k + 2]) * rate * 0.5;
     }
+    hand.strain = gap / points.length / cell;
   };
 
   const tear = (link: number, stretch: number) => {
-    if (!grab?.pulling || grab.cuts >= MAX_CUTS) return false;
+    if (!grab || grab.strain < STRAIN || grab.cuts >= MAX_CUTS) return false;
     const x = home[link] % columns;
     const y = Math.floor(home[link] / columns);
     if (Math.hypot(x - grab.column, y - grab.row) > TEAR_REACH) return false;
@@ -175,7 +184,7 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
       isTorn(x + 1, y) ||
       isTorn(x, y - 1) ||
       isTorn(x, y + 1);
-    if (stretch < strength[link] * (beside ? 0.42 : 1)) return false;
+    if (stretch < strength[link] * (beside ? 0.5 : 1)) return false;
     state[link] = CUT;
     torn[home[link]] = 1;
     grab.cuts++;
@@ -201,14 +210,22 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
       const dz = position[q + 2] - position[p + 2];
       const distance = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
       let rest = length[i];
-      let stiffness = 0.95;
+      // 布は伸びないが、縮む向きには押し返さず、たるむ
+      const slack = distance < rest;
+      let stiffness = slack ? 0.3 : 0.95;
       if (s === CUT) {
         rest *= FRAY;
         if (distance < rest) continue;
         stiffness = 0.55;
       } else {
-        if (k === DIAGONAL) stiffness = 0.75;
-        if (k === BEND) stiffness = 0.4 + 0.14 * Math.min(layers[a], 3);
+        if (k === DIAGONAL) {
+          if (slack) continue;
+          stiffness = 0.6;
+        }
+        if (k === BEND) {
+          if (!slack) continue;
+          stiffness = 0.03 + 0.03 * Math.min(layers[a], 3);
+        }
         if (k === EDGE && s === SEWN && tear(i, distance / rest - 1)) continue;
         stiffness *= s * s;
       }
@@ -222,28 +239,46 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
     }
   };
 
-  /** 隣どうしの速さをならす。布がこすれて、細かい揺れが早く消える */
-  const rub = () => {
-    for (let y = 1; y < rows; y++) {
-      for (let x = 1; x < columns; x++) {
-        if (torn[cellAt(x, y)]) continue;
+  /** 吊った所より遠くへ伸びた粒を引き戻す。破れた所から下は、つながっていないので除く */
+  const tighten = () => {
+    for (let x = 0; x <= columns; x++) {
+      const px = position[x * 3];
+      const py = position[x * 3 + 1];
+      const pz = position[x * 3 + 2];
+      for (let y = 1; y <= rows; y++) {
+        if (isTorn(x, y - 1) && isTorn(x - 1, y - 1)) break;
         const k = at(x, y) * 3;
+        const dx = position[k] - px;
+        const dy = position[k + 1] - py;
+        const dz = position[k + 2] - pz;
+        const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        const limit = y * cell * TAUT;
+        if (distance <= limit) continue;
+        const rate = limit / distance;
+        position[k] = px + dx * rate;
+        position[k + 1] = py + dy * rate;
+        position[k + 2] = pz + dz * rate;
+      }
+    }
+  };
+
+  /** 隣どうしの速さをならす。布がこすれて、跳ね返りと細かい揺れが消える */
+  const rub = () => {
+    for (let y = 1; y <= rows; y++) {
+      const down = y < rows ? stride * 3 : 0;
+      for (let x = 0; x <= columns; x++) {
+        const k = at(x, y) * 3;
+        const left = x > 0 ? 3 : 0;
+        const right = x < columns ? 3 : 0;
         for (let c = k; c < k + 3; c++) {
-          const l = c - 3;
-          const r = c + 3;
+          const l = c - left;
+          const r = c + right;
           const u = c - stride * 3;
-          const d = c + stride * 3;
-          const around =
-            (position[l] -
-              previous[l] +
-              position[r] -
-              previous[r] +
-              position[u] -
-              previous[u] +
-              position[d] -
-              previous[d]) /
-            4;
-          previous[c] -= (around - position[c] + previous[c]) * 0.34;
+          const d = c + down;
+          const moved = position[l] + position[r] + position[u] + position[d];
+          const was = previous[l] + previous[r] + previous[u] + previous[d];
+          const speed = position[c] - previous[c];
+          previous[c] -= ((moved - was) / 4 - speed) * FRICTION;
         }
       }
     }
@@ -255,9 +290,8 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
       const y = position[i * 3 + 1];
       wind[i] =
         Math.sin(time * 0.9 + x * 0.012 + y * 0.006) *
-          Math.sin(time * 0.37 + y * 0.011) *
-          230 +
-        Math.sin(time * 1.3 + x * 0.02) * 40;
+        Math.sin(time * 0.37 + y * 0.011) *
+        160;
     }
   };
 
@@ -391,8 +425,8 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
         state[i] = done ? SEWN : Math.min(0.999, Math.max(state[i], closed));
       }
       // 縫った所は、前より裂けにくくなる
-      if (done && strength[i] < 1.5) {
-        strength[i] = Math.min(1.5, strength[i] + 0.35);
+      if (done && strength[i] < 0.6) {
+        strength[i] = Math.min(0.6, strength[i] + 0.1);
       }
     });
     if (!done) return;
@@ -459,7 +493,8 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
         move(FRAME / STEPS);
         if (grab) follow(grab);
         solve(i);
-        if (i % 4 === 1) rub();
+        tighten();
+        rub();
       }
       tend(FRAME);
       updateNormals();
@@ -520,19 +555,16 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
         points,
         x,
         y,
-        startX: x,
-        startY: y,
         column: nearest.index % stride,
         row: Math.floor(nearest.index / stride),
         cuts: 0,
-        pulling: false,
+        strain: 0,
       };
     },
     pull(x: number, y: number) {
       if (!grab) return;
       grab.x = x;
       grab.y = y;
-      grab.pulling ||= Math.hypot(x - grab.startX, y - grab.startY) > cell * 4;
     },
     release() {
       if (!grab) return;
