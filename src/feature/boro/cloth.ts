@@ -1,5 +1,5 @@
 import { createHistory } from "./history";
-import { createPatches, needleAt, Rect, seamLength, STITCH } from "./patches";
+import { createPatches, Patches, Rect, STITCH } from "./patches";
 
 /** 1 コマの長さと、その中で解く回数 */
 const FRAME = 1 / 60;
@@ -51,9 +51,9 @@ type Repair = {
 
 export type Needle = {
   sewn: number;
-  tip: ReturnType<typeof needleAt>;
+  tip: ReturnType<Patches["needleAt"]>;
   /** 糸の付け根。最後に縫った目 */
-  knot: ReturnType<typeof needleAt>;
+  knot: ReturnType<Patches["needleAt"]>;
 };
 
 /** 粒をつないだ布。引くとつなぎが切れて裂け、縫うとつなぎが戻る */
@@ -410,7 +410,7 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
       });
     }
 
-    const total = seamLength(rect);
+    const total = patches.seamLength(job.id);
     job.sewn = Math.min(total, job.sewn + dt * Math.max(46, total / 5));
     patches.sew(job.id, job.sewn);
     changed = true;
@@ -553,11 +553,11 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
     },
     get needle(): Needle | null {
       if (!repair?.sewn) return null;
-      const { rect, sewn } = repair;
+      const { id, sewn } = repair;
       return {
         sewn,
-        tip: needleAt(rect, sewn),
-        knot: needleAt(rect, Math.max(0, sewn - 4)),
+        tip: patches.needleAt(id, sewn),
+        knot: patches.needleAt(id, Math.max(0, sewn - 4)),
       };
     },
     /** 布の上の位置。lift は表の側へ浮かせる長さ */

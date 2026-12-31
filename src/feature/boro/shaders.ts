@@ -45,11 +45,12 @@ uniform sampler2D uCells;
 uniform sampler2D uPatches;
 out vec4 color;
 
-/** 1 マスの糸の本数と、刺し子の目の長さ (マス) */
+/** 1 マスの糸の本数と、並縫いの目の間隔 (マス) */
 const float THREADS = 4., STITCH = 2.;
 const vec3 COTTON = vec3(.965, .95, .905);
 const vec3 INDIGO = vec3(2.45, 1.12, .47);
 const vec3 SASHIKO = vec3(.97, .955, .905);
+const vec3 NAVY = vec3(.14, .22, .34);
 
 ${NOISE}
 /** r と b: 一番上の継ぎ当ての番号、g: 破れていれば 1 */
@@ -62,16 +63,71 @@ int patchAt(ivec2 c) {
   return int(id.x + id.y * 256.);
 }
 
-/** 1 列の刺し子。a は列に沿った位置、b は列からの距離。x: 糸、y: 布のくぼみ */
-vec2 sashiko(float a, float b, float line, float bits, bool back, float seed) {
-  float index = floor(a / STITCH);
-  // 列ごとの 1 ビットで、表と裏のどちらから縫い始めるかが決まる
-  int start = (int(bits) >> int(mod(line, 24.))) & 1;
-  bool front = mod(index + float(start), 2.) < .5;
-  if (front == back) return vec2(0.);
-  float along = max(abs(fract(a / STITCH) - .5) * STITCH - .72, 0.);
-  float sway = (hash(vec2(index + seed, line + seed)) - .5) * .16;
-  float d = length(vec2(along, b + sway));
+/** 麻の葉。三角の格子と、各三角の角から中心への線 */
+bool asanoha(vec2 l) {
+  vec2 a = l / 3.2;
+  a = vec2(a.x - a.y * .57735, a.y * 1.1547);
+  vec2 f = fract(a);
+  vec3 b = f.x + f.y < 1. ? vec3(1. - f.x - f.y, f.x, f.y)
+                          : vec3(f.x + f.y - 1., 1. - f.y, 1. - f.x);
+  float edge = min(b.x, min(b.y, b.z));
+  float ray = min(min(
+    abs(b.x - b.y) + step(min(b.x, b.y), b.z),
+    abs(b.y - b.z) + step(min(b.y, b.z), b.x)),
+    abs(b.z - b.x) + step(min(b.z, b.x), b.y));
+  return edge < .06 || ray < .09;
+}
+
+/** 当て布の柄。藍の濃さに掛ける割合を返す */
+float pattern(vec2 l, float kind, float variant) {
+  vec2 q = floor(l * 2.);
+  if (kind < .30) return 1.;                              // 無地
+  if (kind < .48) {                                       // 縞
+    float w = variant < .33 ? 3. : variant < .66 ? 6. : 11.;
+    float m = mod(q.x, w);
+    return m < max(1., floor(w * .3)) || (w > 8. && m == 6.) ? .38 : 1.;
+  }
+  if (kind < .60) {                                       // 格子
+    float w = variant < .5 ? 6. : 10.;
+    bool a = mod(q.x, w) < w * .4, b = mod(q.y, w) < w * .4;
+    return a && b ? .3 : a || b ? .62 : 1.08;
+  }
+  if (kind < .68) {                                       // 三崩し
+    vec2 g = floor(q / 6.);
+    float u = mod(g.x + g.y, 2.) < 1. ? q.x : q.y;
+    return mod(u, 2.) < 1. ? .4 : 1.;
+  }
+  if (kind >= .86) return asanoha(l) ? .2 : 1.;           // 型染の麻の葉
+  // 絣: 十字、蚊、井桁
+  float P = variant < .4 ? 7. : variant < .7 ? 4. : 11.;
+  float shift = mod(floor(q.y / P), 2.) * floor(P / 2.);
+  vec2 m = mod(q + vec2(shift, 0.), P);
+  bool on = variant < .4
+    ? (m.x == 2. && m.y > 0. && m.y < 4.) || (m.y == 2. && m.x > 0. && m.x < 4.)
+    : variant < .7 ? m.x < 1. && m.y < 2.
+    : ((m.x == 2. || m.x == 5.) && m.y > 0. && m.y < 7.)
+      || ((m.y == 2. || m.y == 5.) && m.x > 0. && m.x < 7.);
+  return on ? .12 : 1.;
+}
+
+/**
+ * 並縫い。l は当て布の中の位置。裏からは、表の目の間が糸になる。
+ * x: 糸、y: 布のくぼみ
+ */
+vec2 runningStitch(vec2 l, vec2 size, float pitch, bool across, float sewn,
+                   bool back, float seed) {
+  float a = across ? l.x : l.y, b = across ? l.y : l.x;
+  float len = across ? size.x : size.y, side = across ? size.y : size.x;
+  float count = max(1., floor(side / pitch));
+  float margin = (side - count * pitch) * .5;
+  float row = floor((b - margin) / pitch);
+  if (row < 0. || row >= count) return vec2(0.);
+  float along = mod(row, 2.) > .5 ? len - a : a;
+  if (row * len + along >= sewn) return vec2(0.);
+  float off = b - margin - (row + .5) * pitch
+            + (noise(vec2(a * .35, row + seed)) - .5) * .35;
+  float phase = fract(a / STITCH + hash(vec2(row, seed)) + (back ? .5 : 0.));
+  float d = length(vec2(max(abs(phase - .5) - .3, 0.) * STITCH, off));
   return vec2(smoothstep(.175, .105, d), smoothstep(.55, .15, d));
 }
 
@@ -100,7 +156,7 @@ void main() {
 
   vec4 rect = texelFetch(uPatches, ivec2(0, id), 0);
   vec4 look = texelFetch(uPatches, ivec2(1, id), 0);
-  float sewn = texelFetch(uPatches, ivec2(2, id), 0).x;
+  vec3 seam = texelFetch(uPatches, ivec2(2, id), 0).xyz;
   vec2 l = vCell - rect.xy, toEdge = min(l, rect.zw - l);
   float edge = min(toEdge.x, toEdge.y), seed = float(id);
   bool back = !gl_FrontFacing, patched = id > 0;
@@ -114,11 +170,7 @@ void main() {
                 + (thread - .5) * .42 * detail;
   if (patched) {
     density *= 1. - .3 * smoothstep(.5, 0., edge) * noise(vCell * 3.);
-    // 半分ほどの継ぎ当ては、縞か格子にする
-    float gap = look.w > .8 ? 6. : 4.;
-    bool stripe = look.w > .55 && mod(floor(l.x * 2. + .5), gap) < 1.;
-    bool check = look.w > .72 && mod(floor(l.y * 2. + .5), gap) < 1.;
-    if (stripe || check) density *= .42;
+    density *= pattern(l, look.y, look.z);
   }
   density = max(density, .03) * (torn ? .12 : 1.) * (back ? .82 : 1.);
   vec3 cloth = COTTON * exp(-density * INDIGO);
@@ -134,23 +186,17 @@ void main() {
   cloth *= 1. - shade;
   if (patched) cloth *= 1. + .1 * smoothstep(.22, .05, abs(edge - .16));
 
-  // 刺し子。横の列を往復したあと、縦の列を往復する
-  vec2 stitch = vec2(0.);
-  if (patched && !torn) {
-    vec2 line = floor(l / STITCH + .5), off = l - line * STITCH;
-    float along = mod(line.y, 2.) > .5 ? rect.z - l.x : l.x;
-    if (line.y * rect.z + along < sewn)
-      stitch = sashiko(l.x, off.y, line.y, look.y, back, seed);
-    along = mod(line.x, 2.) > .5 ? rect.w - l.y : l.y;
-    if ((rect.w / STITCH + 1.) * rect.z + line.x * rect.w + along < sewn)
-      stitch = max(stitch, sashiko(l.y, off.x, line.x, look.z, back, seed + 90.));
-  }
+  // 当て布の並縫い。縁は縫わずに残す
+  vec2 stitch = patched && !torn && edge > .45
+    ? runningStitch(l, rect.zw, look.w, seam.y > .5, seam.x, back, seed)
+    : vec2(0.);
 
   vec3 n = normalize(vNormal) * (back ? -1. : 1.);
   float light = dot(n, normalize(vec3(-.55, -.62, .62)));
   cloth *= (1. - .22 * stitch.y) * (.5 + .72 * clamp(light * .75 + .32, 0., 1.3));
   cloth += pow(1. - abs(n.z), 3.) * vec3(.03, .05, .07);
-  vec3 cotton = SASHIKO * (.8 + .24 * clamp(light + .2, 0., 1.))
+  vec3 yarn = seam.z > .5 ? SASHIKO : NAVY;
+  vec3 cotton = yarn * (.8 + .24 * clamp(light + .2, 0., 1.))
               * (.93 + .07 * hash(floor(vCell * 9.)));
   color = vec4(mix(cloth, cotton, stitch.x), 1.);
 }`;

@@ -1,4 +1,4 @@
-import { FIXES, Patches, Rect, rectOf, seamLength } from "./patches";
+import { FIXES, Patches, Rect, rectOf } from "./patches";
 
 /** 穴をあける間隔の元になる秒数。件数が増えても長くしない */
 const DURATION = 10;
@@ -57,7 +57,7 @@ export const createHistory = (target: Target) => {
       target.cover(job.id, rect, rect.x + job.laid++);
     }
     const rate = Math.min(1, Math.max(0, (job.time - OPEN - LAY) / SEW));
-    patches.sew(job.id, rate * seamLength(rect));
+    patches.sew(job.id, rate * patches.seamLength(job.id));
     if (job.laid === rect.width) target.join(rect, rate);
     if (rate < 1) return false;
     patches.finish(job.id);

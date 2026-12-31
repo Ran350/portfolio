@@ -3,7 +3,7 @@ import fixes from "./fixes.json";
 /** 布の区画。1 区画は、粒 4 つに囲まれた 1 マス */
 export type Rect = { x: number; y: number; width: number; height: number };
 
-/** 刺し子の目の長さ (マス) */
+/** 並縫いの目の間隔 (マス)。当て布の辺の長さも、この倍数にする */
 export const STITCH = 2;
 /** 1 枚の継ぎ当てを表す vec4 の数 */
 export const PATCH_TEXELS = 3;
@@ -14,6 +14,16 @@ const DONE = 1e6;
 
 const byte = (hash: string, index: number) =>
   parseInt(hash.slice(index, index + 2), 16) / 255;
+
+/** 藍の濃さ。浅葱から濃紺まで */
+const toneOf = (rate: number) =>
+  [
+    [0.12, 0.2],
+    [0.32, 0.4],
+    [0.58, 0.65],
+    [0.8, 1],
+    [1, 1.7],
+  ].find(([limit]) => rate <= limit)![1];
 
 /** [深刻さ 0..3, 場所と刺し子の元になる値, 布の元になる値] */
 type Fix = [severity: number, seed: string, cloth: string];
@@ -44,34 +54,37 @@ export const rectOf = (
   };
 };
 
-/** 横の列を往復したあと、縦の列を往復して縫う長さ */
-export const seamLength = ({ width, height }: Rect) =>
-  (height / STITCH + 1) * width + (width / STITCH + 1) * height;
+/** 当て布を縫う並縫い。まっすぐな列を、端から往復する */
+type Seam = {
+  rect: Rect;
+  /** 横に縫うなら true、縦なら false */
+  across: boolean;
+  /** 列の間隔 (マス) */
+  pitch: number;
+};
+
+/** 列の数と 1 列の長さ。端の余りは両側に分ける */
+const rowsOf = ({ rect, across, pitch }: Seam) => {
+  const [length, side] = across
+    ? [rect.width, rect.height]
+    : [rect.height, rect.width];
+  const count = Math.max(1, Math.floor(side / pitch));
+  return { length, count, margin: (side - count * pitch) / 2 };
+};
 
 /** 縫い進めた長さから、針の位置と向きを求める */
-export const needleAt = ({ x, y, width, height }: Rect, sewn: number) => {
-  const horizontal = (height / STITCH + 1) * width;
-  if (sewn < horizontal) {
-    const row = Math.min(height / STITCH, Math.floor(sewn / width));
-    const along = sewn - row * width;
-    const back = row % 2 === 1;
-    return {
-      x: x + (back ? width - along : along),
-      y: y + row * STITCH,
-      dx: back ? -1 : 1,
-      dy: 0,
-    };
-  }
-  const rest = sewn - horizontal;
-  const column = Math.min(width / STITCH, Math.floor(rest / height));
-  const along = rest - column * height;
-  const back = column % 2 === 1;
-  return {
-    x: x + column * STITCH,
-    y: y + (back ? height - along : along),
-    dx: 0,
-    dy: back ? -1 : 1,
-  };
+const needleOn = (seam: Seam, sewn: number) => {
+  const { rect, across, pitch } = seam;
+  const { length, count, margin } = rowsOf(seam);
+  const row = Math.min(count - 1, Math.floor(sewn / length));
+  const along = sewn - row * length;
+  const back = row % 2 === 1;
+  const at = back ? length - along : along;
+  const off = margin + (row + 0.5) * pitch;
+  const step = back ? -1 : 1;
+  return across
+    ? { x: rect.x + at, y: rect.y + off, dx: step, dy: 0 }
+    : { x: rect.x + off, y: rect.y + at, dx: 0, dy: step };
 };
 
 /** 布のどこに、どの継ぎ当てが載っているか */
@@ -79,6 +92,7 @@ export const createPatches = (columns: number, rows: number) => {
   /** マスごとの、一番上にある継ぎ当ての番号 */
   const top = new Uint16Array(columns * rows);
   const texels = new Float32Array(MAX_PATCHES * PATCH_TEXELS * 4);
+  const seams = new Map<number, Seam>();
   let used = 0;
   let next = 0;
 
@@ -92,20 +106,29 @@ export const createPatches = (columns: number, rows: number) => {
 
   const write = (rect: Rect, [, seed, cloth]: Fix, sewn: number) => {
     const id = allocate();
+    // 布の濃さと柄はパッケージごと、縫い方は脆弱性ごとに決まる
+    const seam = {
+      rect,
+      across: byte(seed, 10) < 0.65,
+      pitch: 1.1 + byte(seed, 4) * 1.4,
+    };
+    seams.set(id, seam);
+    const variant = byte(cloth, 4);
     texels.set(
       [
         rect.x,
         rect.y,
         rect.width,
         rect.height,
-        // 藍の濃さ、横の列と縦の列の縫い始め (1 列 1 ビット)、縞と格子の種類
-        0.16 + byte(cloth, 0) ** 0.85 * 1.75,
-        parseInt(seed.slice(0, 6), 16),
-        parseInt(seed.slice(6, 12), 16),
+        // 藍の濃さ (一部は色が抜けて生成りに近い)、柄の種類、柄の細部
+        variant > 0.94 ? 0.08 : toneOf(byte(cloth, 0)),
         byte(cloth, 2),
+        variant,
+        seam.pitch,
         sewn,
-        0,
-        0,
+        Number(seam.across),
+        // 糸は白が多く、ときどき紺
+        Number(byte(seed, 8) < 0.7),
         0,
       ],
       id * PATCH_TEXELS * 4
@@ -134,6 +157,12 @@ export const createPatches = (columns: number, rows: number) => {
       return write(rect, FIXES[next++ % FIXES.length], 0);
     },
     lay,
+    /** 縫い終えるまでの糸の長さ */
+    seamLength(id: number) {
+      const { length, count } = rowsOf(seams.get(id)!);
+      return length * count;
+    },
+    needleAt: (id: number, sewn: number) => needleOn(seams.get(id)!, sewn),
     sew(id: number, sewn: number) {
       texels[(id * PATCH_TEXELS + 2) * 4] = sewn;
     },

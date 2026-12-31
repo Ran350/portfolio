@@ -165,7 +165,7 @@ const findFixes = async () => {
       fixes.push([
         SEVERITY[severity] ?? 0,
         hash(`${id} ${revision}`, 12),
-        hash(name, 4),
+        hash(name, 6),
       ]);
     }
     previous = open;
