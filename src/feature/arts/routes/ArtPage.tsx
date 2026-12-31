@@ -5,7 +5,7 @@ import { ReactNode } from "react";
 import { Layout } from "@/components/Layout";
 
 import { ArtStage } from "../components/ArtStage";
-import { arts, ArtSlug } from "../store/arts";
+import { Art, arts, ArtSlug } from "../store/arts";
 
 // 日本語の字形は分割して配信されるので、使う分だけ読み込まれる
 const zenKakuGothic = Zen_Kaku_Gothic_New({
@@ -14,7 +14,7 @@ const zenKakuGothic = Zen_Kaku_Gothic_New({
 });
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="grid grid-cols-[4.5rem_1fr] border-t border-neutral-900/25 py-4 text-[15px] leading-[1.7] md:grid-cols-[1fr_2fr]">
+  <div className="grid grid-cols-[4.5rem_1fr] items-baseline border-t border-neutral-900/25 py-4 text-[15px] leading-[1.7] md:grid-cols-[1fr_2fr]">
     <dt className="font-bold">{label}</dt>
     <dd className="tracking-[-0.04em]">{children}</dd>
   </div>
@@ -22,7 +22,7 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => (
 
 export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
   const index = arts.findIndex((art) => art.slug === slug);
-  const art = arts[index];
+  const art: Art = arts[index];
   const next = arts[(index + 1) % arts.length];
 
   return (
@@ -34,7 +34,18 @@ export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
       >
         <dl className="border-b border-neutral-900/25">
           <Row label="Title">
-            <h1>{art.title}</h1>
+            <h1>
+              {art.ruby ? (
+                <ruby className="[ruby-align:start]">
+                  {art.title}
+                  <rp>（</rp>
+                  <rt className="text-[10px] tracking-normal">{art.ruby}</rt>
+                  <rp>）</rp>
+                </ruby>
+              ) : (
+                art.title
+              )}
+            </h1>
           </Row>
           <Row label="Year">{art.year}</Row>
           <Row label="About">{art.about}</Row>

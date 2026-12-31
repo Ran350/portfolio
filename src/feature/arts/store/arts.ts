@@ -1,6 +1,8 @@
 export type Art = {
   slug: string;
   title: string;
+  /** 題名に振るルビ */
+  ruby?: string;
   /** 共有されたときの説明に使う 1 行 */
   summary: string;
   /** 制作年 */
@@ -25,6 +27,7 @@ export const arts = [
   {
     slug: "yozome",
     title: "夜染",
+    ruby: "よぞめ",
     year: 2026,
     summary: "植物由来の染料を用いる藍染の過程を、WebGLによって表現した作品。",
     about:
@@ -34,6 +37,7 @@ export const arts = [
   {
     slug: "kasuri",
     title: "絣",
+    ruby: "かすり",
     year: 2026,
     summary: "染め分けた経糸と緯糸を一段ずつ織り、絣の柄を生成する作品。",
     about:
