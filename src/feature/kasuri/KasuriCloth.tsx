@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { createProgram } from "../aizome/renderer";
 import { drawPatterns } from "./patterns";
@@ -167,11 +167,9 @@ const StaticCloth = () => (
 /** 染め分けた糸を 1 本ずつ織り、絣の柄を順に出す */
 export const KasuriCloth = ({
   height,
-  children,
 }: {
   /** 高さを決めるクラス */
   height: string;
-  children?: ReactNode;
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -187,7 +185,7 @@ export const KasuriCloth = ({
   return (
     <div
       ref={rootRef}
-      className={`bg-aiiro relative touch-pan-y overflow-hidden text-[#fbf9f2] select-none ${height}`}
+      className={`bg-aiiro relative touch-pan-y overflow-hidden select-none ${height}`}
     >
       {failed ? (
         <StaticCloth />
@@ -201,11 +199,6 @@ export const KasuriCloth = ({
       <noscript>
         <StaticCloth />
       </noscript>
-      {/* 経糸の白い部分でもメニューが読めるよう、上端を暗くする */}
-      {children && (
-        <div className="from-aiiro via-aiiro/85 absolute inset-x-0 top-0 h-28 bg-linear-to-b to-transparent" />
-      )}
-      <div className="relative">{children}</div>
     </div>
   );
 };

@@ -1,8 +1,5 @@
 import { Open_Sans } from "next/font/google";
-import { ComponentProps, ReactNode } from "react";
-
-import { BleedingCloth } from "@/feature/aizome/BleedingCloth";
-import { DyedCloth } from "@/feature/aizome/DyedCloth";
+import { ReactNode } from "react";
 
 import { Footer } from "../components/Footer";
 import { Header } from "./Header";
@@ -13,35 +10,24 @@ const openSans = Open_Sans({
 });
 
 type Props = {
-  /** ヘッダーの背景。hero はトップ用の大きな藍染、band は細い帯 */
-  variant?: ComponentProps<typeof DyedCloth>["variant"];
-  /** 帯の代わりにページの上端へ置くもの。ヘッダーも含める。null なら何も置かない */
+  /** ヘッダーの下に、画面の幅いっぱいに置くもの */
   top?: ReactNode;
   /** main の左右の余白をなくす */
   bleed?: boolean;
   children: ReactNode;
 };
 
-export const Layout = ({ variant = "band", top, bleed, children }: Props) => {
+export const Layout = ({ top, bleed, children }: Props) => {
   return (
     <div className={`text-gray-700 min-h-screen ${openSans.className}`}>
-      {top === undefined ? (
-        <DyedCloth variant={variant}>
-          <Header logo={variant !== "hero"} />
-        </DyedCloth>
-      ) : (
-        top
-      )}
+      <Header />
+      {top}
       <main
         className={`relative [-webkit-tap-highlight-color:transparent] ${
           bleed ? "" : "xl:px-60 lg:px-32 md:px-16 px-4"
         }`}
       >
-        {variant === "hero" ? (
-          <BleedingCloth>{children}</BleedingCloth>
-        ) : (
-          children
-        )}
+        {children}
       </main>
       <Footer />
     </div>

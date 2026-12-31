@@ -1,5 +1,3 @@
-import { ReactNode } from "react";
-
 import { DyedCloth } from "@/feature/aizome/DyedCloth";
 import { KasuriCloth } from "@/feature/kasuri/KasuriCloth";
 import { ShadowRan } from "@/feature/shadow/ShadowRan";
@@ -10,22 +8,16 @@ type Props = {
   slug: ArtSlug;
   /** 高さを決めるクラス */
   height: string;
-  /** 作品の上に重ねるもの */
-  children?: ReactNode;
 };
 
 /** 作品をその場で動かす */
-export const ArtStage = ({ slug, height, children }: Props) => {
+export const ArtStage = ({ slug, height }: Props) => {
   switch (slug) {
-    case "aizome":
-      return (
-        <DyedCloth variant="hero" height={height}>
-          {children}
-        </DyedCloth>
-      );
+    case "yozome":
+      return <DyedCloth height={height} />;
     case "kasuri":
-      return <KasuriCloth height={height}>{children}</KasuriCloth>;
+      return <KasuriCloth height={height} />;
     case "shadow":
-      return <ShadowRan height={height}>{children}</ShadowRan>;
+      return <ShadowRan height={height} />;
   }
 };

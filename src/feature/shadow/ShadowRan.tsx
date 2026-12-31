@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { RAN_CENTER_Y, RAN_VIEW_BOX, RAN_WIDTH } from "../aizome/ran";
 
@@ -141,11 +141,9 @@ const runShadow = (canvas: HTMLCanvasElement) => {
 /** カーソルを光源にして、幾何学 RAN から影を伸ばす */
 export const ShadowRan = ({
   height,
-  children,
 }: {
   /** 高さを決めるクラス */
   height: string;
-  children?: ReactNode;
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -155,7 +153,7 @@ export const ShadowRan = ({
 
   return (
     <div
-      className={`relative touch-pan-y overflow-hidden bg-[#004c71] text-[#fbf9f2] select-none ${height}`}
+      className={`relative touch-pan-y overflow-hidden bg-[#004c71] select-none ${height}`}
     >
       <canvas
         ref={canvasRef}
@@ -175,7 +173,6 @@ export const ShadowRan = ({
           <polygon key={points.join()} points={points.join(" ")} fill={color} />
         ))}
       </svg>
-      <div className="relative">{children}</div>
     </div>
   );
 };

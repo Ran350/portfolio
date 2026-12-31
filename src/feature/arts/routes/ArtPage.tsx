@@ -2,7 +2,6 @@ import { Zen_Kaku_Gothic_New } from "next/font/google";
 import Link from "next/link";
 import { ReactNode } from "react";
 
-import { Header } from "@/components/Header";
 import { Layout } from "@/components/Layout";
 
 import { ArtStage } from "../components/ArtStage";
@@ -28,11 +27,7 @@ export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
 
   return (
     <Layout
-      top={
-        <ArtStage slug={slug} height="h-[calc(100svh-12rem)] min-h-90">
-          <Header logo={false} />
-        </ArtStage>
-      }
+      top={<ArtStage slug={slug} height="h-[calc(100svh-14rem)] min-h-90" />}
     >
       <article
         className={`mt-20 font-normal text-neutral-900 ${zenKakuGothic.className}`}
