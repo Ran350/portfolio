@@ -8,19 +8,17 @@ const background = `linear-gradient(${DIPS.map((color, i) => {
 }).join(", ")})`;
 
 /** WebGL を使わずに、染め上がった布を描く */
-export const StaticDye = ({ logo }: { logo: boolean }) => (
+export const StaticDye = () => (
   <div aria-hidden="true" className="absolute inset-0" style={{ background }}>
-    {logo && (
-      <svg
-        viewBox={RAN_VIEW_BOX.join(" ")}
-        className="absolute left-1/2 -translate-1/2 fill-[#fcfbf8]"
-        style={{
-          top: `${RAN_CENTER_Y * 100}%`,
-          width: `min(${RAN_WIDTH.ratio * 100}%, ${RAN_WIDTH.max}px)`,
-        }}
-      >
-        <path d={RAN_PATH} />
-      </svg>
-    )}
+    <svg
+      viewBox={RAN_VIEW_BOX.join(" ")}
+      className="absolute left-1/2 -translate-1/2 fill-[#fcfbf8]"
+      style={{
+        top: `${RAN_CENTER_Y * 100}%`,
+        width: `min(${RAN_WIDTH.ratio * 100}%, ${RAN_WIDTH.max}px)`,
+      }}
+    >
+      <path d={RAN_PATH} />
+    </svg>
   </div>
 );

@@ -20,10 +20,14 @@ const MAX_PIXELS = 6_000_000;
 
 type Point = { x: number; y: number };
 
-export const createProgram = (gl: WebGL2RenderingContext, fragment: string) => {
+export const createProgram = (
+  gl: WebGL2RenderingContext,
+  fragment: string,
+  vertex = VERTEX
+) => {
   const program = gl.createProgram();
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
+    [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type);
@@ -81,10 +85,7 @@ const drawLogo = (width: number, height: number, hem: number) => {
 };
 
 /** 藍染の布を描く。WebGL2 が使えなければ null を返す */
-export const createRenderer = (
-  canvas: HTMLCanvasElement,
-  { logo }: { logo: boolean }
-) => {
+export const createRenderer = (canvas: HTMLCanvasElement) => {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
   if (!gl) return null;
   const bake = createProgram(gl, BAKE);
@@ -139,28 +140,14 @@ export const createRenderer = (
       gl.uniform1f(bake.uniform("uUnit"), unit);
       gl.activeTexture(gl.TEXTURE0);
       bindTexture(logoTexture, gl.LINEAR);
-      if (logo) {
-        gl.texImage2D(
-          gl.TEXTURE_2D,
-          0,
-          gl.RGBA,
-          gl.RGBA,
-          gl.UNSIGNED_BYTE,
-          drawLogo(width, height, hem)
-        );
-      } else {
-        gl.texImage2D(
-          gl.TEXTURE_2D,
-          0,
-          gl.RGBA,
-          1,
-          1,
-          0,
-          gl.RGBA,
-          gl.UNSIGNED_BYTE,
-          new Uint8Array(4)
-        );
-      }
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        drawLogo(width, height, hem)
+      );
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       layers.forEach(({ texture }, i) => {

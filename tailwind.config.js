@@ -4,7 +4,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        aiiro: "#004C71",
+        // 染め上がった布の一番濃い藍
+        aiiro: "#062f52",
       },
     },
   },

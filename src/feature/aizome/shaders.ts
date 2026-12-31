@@ -241,9 +241,9 @@ void main() {
       shotColor = mix(ASAGI, KARIYASU, max(S(.55, 1., k), step(.01, grain)));
     }
   }
-  // ロゴ・裾・ヘッダーの文字には重ねない
+  // ロゴと裾には重ねない
   float visible = (1. - S(.25, .6, rest.a)) * S(uHem - 6., uHem - 30., P.y + thread * 10.)
-    * (.93 + .14 * thread) * mix(.18, 1., S(44., 64., P.y))
+    * (.93 + .14 * thread)
     * S(0., .2, dye);
 
   float kept = rest.b * .99;

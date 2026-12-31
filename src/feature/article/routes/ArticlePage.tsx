@@ -7,7 +7,7 @@ import { articles } from "../store/articles";
 
 export const ArticlePage: FC = () => (
   <Layout>
-    <h1 className="mt-20 text-3xl font-bold text-center text-aiiro">
+    <h1 className="mt-12 text-3xl font-bold text-center text-aiiro">
       Articles
     </h1>
 
