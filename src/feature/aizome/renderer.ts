@@ -20,10 +20,14 @@ const MAX_PIXELS = 6_000_000;
 
 type Point = { x: number; y: number };
 
-export const createProgram = (gl: WebGL2RenderingContext, fragment: string) => {
+export const createProgram = (
+  gl: WebGL2RenderingContext,
+  fragment: string,
+  vertex = VERTEX
+) => {
   const program = gl.createProgram();
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
+    [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type);
