@@ -8,8 +8,8 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/changes.mjs && next build",
-    "changes": "node scripts/changes.mjs --write",
+    "build": "node scripts/fixes.mjs && next build",
+    "fixes": "node scripts/fixes.mjs --write",
     "start": "next start",
     "check": "npm-run-all check:*",
     "check:type": "tsc",

@@ -161,7 +161,8 @@ export const createRenderer = (canvas: HTMLCanvasElement) => {
     draw(cloth: Cloth, turn: number) {
       if (cloth.takeChanged()) {
         for (let i = 0; i < cloth.torn.length; i++) {
-          texels[i * 4] = cloth.patches.top[i];
+          texels[i * 4] = cloth.patches.top[i] & 255;
+          texels[i * 4 + 2] = cloth.patches.top[i] >> 8;
           texels[i * 4 + 1] = cloth.torn[i] * 255;
         }
         gl.bindTexture(gl.TEXTURE_2D, cellTexture);

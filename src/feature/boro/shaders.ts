@@ -52,12 +52,15 @@ const vec3 INDIGO = vec3(2.45, 1.12, .47);
 const vec3 SASHIKO = vec3(.97, .955, .905);
 
 ${NOISE}
-/** r: 一番上の継ぎ当ての番号、g: 破れていれば 1 */
+/** r と b: 一番上の継ぎ当ての番号、g: 破れていれば 1 */
 vec4 cellAt(ivec2 c) {
   return texelFetch(uCells, clamp(c, ivec2(0), ivec2(uGrid) - 1), 0);
 }
 bool isTorn(ivec2 c) { return cellAt(c).g > .5; }
-int patchAt(ivec2 c) { return int(cellAt(c).r * 255. + .5); }
+int patchAt(ivec2 c) {
+  vec2 id = floor(cellAt(c).rb * 255. + .5);
+  return int(id.x + id.y * 256.);
+}
 
 /** 1 列の刺し子。a は列に沿った位置、b は列からの距離。x: 糸、y: 布のくぼみ */
 vec2 sashiko(float a, float b, float line, float bits, bool back, float seed) {

@@ -41,6 +41,7 @@ const runMending = (
   let frame = 0;
   let last = 0;
   let rest = 0;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
@@ -68,7 +69,10 @@ const runMending = (
     if (width === size.width && height === size.height) return;
     size = { width, height };
     turn = 0;
+    // たどり終えたあとの大きさ変更や、動きを抑える設定では、今の布から始める
+    const skip = still || cloth?.mended;
     cloth = layOut(width, height);
+    if (skip) cloth.skip();
     for (let i = 0; i < SETTLE; i++) cloth.step();
     origin = renderer.resize(width, height, cloth);
     renderer.draw(cloth, turn);
@@ -97,7 +101,7 @@ const runMending = (
     { signal }
   );
 
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!still) {
     intersectionObserver.observe(root);
 
     /** 裏返っているときは、左右が入れ替わる */

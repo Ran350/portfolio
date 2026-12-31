@@ -1,4 +1,4 @@
-import changes from "./changes.json";
+import fixes from "./fixes.json";
 
 /** 布の区画。1 区画は、粒 4 つに囲まれた 1 マス */
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -7,17 +7,42 @@ export type Rect = { x: number; y: number; width: number; height: number };
 export const STITCH = 2;
 /** 1 枚の継ぎ当てを表す vec4 の数 */
 export const PATCH_TEXELS = 3;
-/** 画面に見えている継ぎ当ての上限。マスには 1 バイトで番号を入れる */
-export const MAX_PATCHES = 256;
+/** 継ぎ当ての番号の上限。マスには 2 バイトで番号を入れる */
+export const MAX_PATCHES = 1024;
 
 const DONE = 1e6;
 
 const byte = (hash: string, index: number) =>
   parseInt(hash.slice(index, index + 2), 16) / 255;
 
-/** 変更した行数を、桁で効く大きさにする */
-const sideOf = (lines: number) =>
-  Math.min(20, Math.max(6, 5 + Math.log2(lines + 1) * 1.45));
+/** [深刻さ 0..3, 場所と刺し子の元になる値, 布の元になる値] */
+type Fix = [severity: number, seed: string, cloth: string];
+/** 直した順。番号を使い切らないよう、新しいものだけを残す */
+export const FIXES = (fixes as Fix[]).slice(1 - MAX_PATCHES / 2);
+/** 深刻なものほど大きい当て布 */
+const SIDE = [6.5, 8, 10.5, 15];
+
+/** 直した記録から、当て布の場所と大きさを決める */
+export const rectOf = (
+  [severity, seed]: Fix,
+  columns: number,
+  rows: number
+): Rect => {
+  const u = parseInt(seed.slice(0, 6), 16) / 0xffffff;
+  const v = parseInt(seed.slice(6, 12), 16) / 0xffffff;
+  // 縫い目が端で割り切れるよう、目の長さの倍数にする
+  const fit = (size: number) => Math.max(6, Math.round(size / STITCH) * STITCH);
+  const width = fit(SIDE[severity] * (0.8 + u * 0.5));
+  const height = fit(SIDE[severity] * (0.8 + v * 0.5));
+  const place = (rate: number, size: number, max: number) =>
+    Math.min(max - size, Math.max(0, Math.round(rate * max - size / 2)));
+  return {
+    x: place((u * 7.31) % 1, width, columns),
+    y: place((v * 5.77) % 1, height, rows),
+    width,
+    height,
+  };
+};
 
 /** 横の列を往復したあと、縦の列を往復して縫う長さ */
 export const seamLength = ({ width, height }: Rect) =>
@@ -52,7 +77,7 @@ export const needleAt = ({ x, y, width, height }: Rect, sewn: number) => {
 /** 布のどこに、どの継ぎ当てが載っているか */
 export const createPatches = (columns: number, rows: number) => {
   /** マスごとの、一番上にある継ぎ当ての番号 */
-  const top = new Uint8Array(columns * rows);
+  const top = new Uint16Array(columns * rows);
   const texels = new Float32Array(MAX_PATCHES * PATCH_TEXELS * 4);
   let used = 0;
   let next = 0;
@@ -65,9 +90,8 @@ export const createPatches = (columns: number, rows: number) => {
     return 1;
   };
 
-  const write = (rect: Rect, hash: string, sewn: number) => {
+  const write = (rect: Rect, [, seed, cloth]: Fix, sewn: number) => {
     const id = allocate();
-    const tone = (byte(hash, 4) * 7.13 + byte(hash, 10) * 3.7) % 1;
     texels.set(
       [
         rect.x,
@@ -75,10 +99,10 @@ export const createPatches = (columns: number, rows: number) => {
         rect.width,
         rect.height,
         // 藍の濃さ、横の列と縦の列の縫い始め (1 列 1 ビット)、縞と格子の種類
-        0.16 + tone ** 0.85 * 1.75,
-        parseInt(hash.slice(2, 8), 16),
-        parseInt(hash.slice(8, 14), 16),
-        byte(hash, 1),
+        0.16 + byte(cloth, 0) ** 0.85 * 1.75,
+        parseInt(seed.slice(0, 6), 16),
+        parseInt(seed.slice(6, 12), 16),
+        byte(cloth, 2),
         sewn,
         0,
         0,
@@ -101,30 +125,13 @@ export const createPatches = (columns: number, rows: number) => {
   return {
     top,
     texels,
-    /** すべての変更を、古い順に重ねる */
-    layAll(onLay: (rect: Rect) => void) {
-      for (const [hash, lines] of changes as [string, number][]) {
-        const side = sideOf(lines);
-        const u = parseInt(hash.slice(0, 6), 16) / 0xffffff;
-        const v = parseInt(hash.slice(6, 12), 16) / 0xffffff;
-        const width = Math.round(side * (0.75 + u * 0.6));
-        const height = Math.round(side * (0.75 + v * 0.6));
-        const clamp = (center: number, size: number, max: number) =>
-          Math.min(max - size, Math.max(0, Math.round(center - size / 2)));
-        const rect = {
-          x: clamp(u * (columns + 4) - 2, width, columns),
-          y: clamp(v * (rows + 4) - 2, height, rows),
-          width,
-          height,
-        };
-        lay(write(rect, hash, DONE), rect);
-        onLay(rect);
-      }
+    /** まだ縫っていない当て布を作る */
+    add(rect: Rect, fix: Fix) {
+      return write(rect, fix, 0);
     },
-    /** 直すときの布。柄は変更履歴をはじめから順に使う */
+    /** 直すときの布。柄は記録をはじめから順に使う */
     cut(rect: Rect) {
-      const [hash] = changes[next++ % changes.length] as [string, number];
-      return write(rect, hash, 0);
+      return write(rect, FIXES[next++ % FIXES.length], 0);
     },
     lay,
     sew(id: number, sewn: number) {

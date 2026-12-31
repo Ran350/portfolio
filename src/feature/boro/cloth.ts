@@ -1,3 +1,4 @@
+import { createHistory } from "./history";
 import { createPatches, needleAt, Rect, seamLength, STITCH } from "./patches";
 
 /** 1 コマの長さと、その中で解く回数 */
@@ -128,10 +129,6 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
     inverseMass[i] = i < stride ? 0 : 1;
   }
   previous.set(position);
-  patches.layAll((rect) => {
-    for (let x = rect.x; x <= rect.x + rect.width; x++) thickenColumn(x, rect);
-  });
-
   let time = 0;
   let grab: Grab | null = null;
   let repair: Repair | null = null;
@@ -436,6 +433,45 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
     if (++repaired % TURN_EVERY === 0) turned = !turned;
   };
 
+  const history = createHistory({
+    columns,
+    rows,
+    patches,
+    pierce(rect) {
+      const cx = rect.x + rect.width / 2;
+      const cy = rect.y + rect.height / 2;
+      for (let y = Math.max(4, rect.y); y < rect.y + rect.height; y++) {
+        for (let x = rect.x; x < rect.x + rect.width; x++) {
+          const distance = Math.hypot(
+            (x + 0.5 - cx) / rect.width,
+            (y + 0.5 - cy) / rect.height
+          );
+          if (distance < 0.22 + Math.random() * 0.14) torn[cellAt(x, y)] = 1;
+        }
+      }
+      loosen();
+      changed = true;
+    },
+    cover(id, rect, x) {
+      thickenColumn(x, rect);
+      patches.lay(id, { ...rect, x, width: 1 });
+      for (let y = rect.y; y < rect.y + rect.height; y++) {
+        torn[cellAt(x, y)] = 0;
+      }
+      changed = true;
+    },
+    join(rect, rate) {
+      forEachLinkIn(rect, (i) => {
+        if (state[i] === SEWN) return;
+        state[i] =
+          rate === 1
+            ? SEWN
+            : Math.min(0.999, Math.max(0.02, state[i], rate * rate));
+      });
+      changed = true;
+    },
+  });
+
   const tend = (dt: number) => {
     if (repair) return mend(repair, dt);
     quiet += dt;
@@ -485,6 +521,12 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
     normal,
     torn,
     patches,
+    /** 記録をたどり終えていれば true */
+    get mended() {
+      return history.done;
+    },
+    /** 記録をたどる動きを飛ばす */
+    skip: () => history.finish(),
     /** 1 コマ進める */
     step() {
       time += FRAME;
@@ -496,7 +538,8 @@ export const createCloth = (columns: number, rows: number, cell: number) => {
         tighten();
         rub();
       }
-      tend(FRAME);
+      if (history.done) tend(FRAME);
+      else history.step(FRAME);
       updateNormals();
     },
     /** 継ぎ当てか破れが変わっていれば true を返し、印を下ろす */
