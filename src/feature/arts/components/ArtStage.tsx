@@ -11,7 +11,7 @@ type Props = {
   height: string;
 };
 
-/** 作品をその場で動かす */
+/** 作品を動かす */
 export const ArtStage = ({ slug, height }: Props) => {
   switch (slug) {
     case "yozome":
