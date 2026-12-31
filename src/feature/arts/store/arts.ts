@@ -7,7 +7,7 @@ export type Art = {
   year: number;
   /** 解説。改行せず 1 段落にまとめる */
   about: string;
-  /** 1200x750 の静止画 */
+  /** 次の作品として見せる 1200x750 の静止画。共有用は public/arts/<slug>.jpg */
   thumbnail: string;
 };
 
