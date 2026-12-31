@@ -1,6 +1,7 @@
 export type Art = {
   slug: string;
-  /** 画像の代わりに読み上げる 1 行。共有されたときの説明にも使う */
+  title: string;
+  /** 共有されたときの説明に使う 1 行 */
   summary: string;
   /** 制作年 */
   year: number;
@@ -11,12 +12,13 @@ export type Art = {
 };
 
 /**
- * 一覧に並べる順。作品に題名は付けない。
+ * 一覧に並べる順。
  * 先頭は白いヘッダーが重なるので、最初から暗い作品にする
  */
 export const arts = [
   {
     slug: "shadow",
+    title: "Shadow",
     year: 2023,
     summary: "カーソルや指の位置を光源として、文字の影を生成する作品。",
     about:
@@ -24,15 +26,17 @@ export const arts = [
     thumbnail: "/arts/shadow.webp",
   },
   {
-    slug: "indigo",
+    slug: "aizome",
+    title: "藍染",
     year: 2026,
     summary: "植物由来の染料を用いる藍染の過程を、WebGLによって表現した作品。",
     about:
       "植物由来の染料を用いる伝統的な染色技法である藍染は、染液への浸漬と酸化を繰り返すことで、少しずつ色を深めていく。本作では、その染色過程をWebGLによって表現している。布の一部への染料の浸透を防ぎ、模様を形成する技法を「防染」という。画面中央の文字は、この技法にならって白を残したものである。藍が深まるにつれて画面は夜空へと移り変わる。画面に触れると流星が生じ、その落下地点に藍がにじみ、やがて消えていく。",
-    thumbnail: "/arts/indigo.webp",
+    thumbnail: "/arts/aizome.webp",
   },
   {
     slug: "kasuri",
+    title: "絣",
     year: 2026,
     summary: "染め分けた経糸と緯糸を一段ずつ織り、絣の柄を生成する作品。",
     about:

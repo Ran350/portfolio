@@ -37,9 +37,10 @@ export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
       <article
         className={`mt-20 font-normal text-neutral-900 ${zenKakuGothic.className}`}
       >
-        <h1 className="sr-only">{art.summary}</h1>
-
         <dl className="border-b border-neutral-900/25">
+          <Row label="Title">
+            <h1>{art.title}</h1>
+          </Row>
           <Row label="Year">{art.year}</Row>
           <Row label="About">{art.about}</Row>
         </dl>
@@ -47,7 +48,7 @@ export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
 
       <Link
         href={`/arts/${next.slug}`}
-        aria-label={`次の作品: ${next.summary}`}
+        aria-label={`次の作品: ${next.title}`}
         className="mt-16 mb-16 block"
       >
         <img

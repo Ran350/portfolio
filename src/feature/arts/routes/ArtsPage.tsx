@@ -18,12 +18,12 @@ export const ArtsPage = () => (
     <h1 className="sr-only">Arts</h1>
 
     <div className="pb-24">
-      {arts.map(({ slug, summary }) => (
+      {arts.map(({ slug, title }) => (
         <section key={slug} className="relative">
           <ArtStage slug={slug} height="h-svh min-h-90" />
           <Link
             href={`/arts/${slug}`}
-            aria-label={summary}
+            aria-label={title}
             className="absolute inset-0 z-10 focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-white"
           />
         </section>

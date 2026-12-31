@@ -17,7 +17,7 @@ type Props = {
 /** 作品をその場で動かす */
 export const ArtStage = ({ slug, height, children }: Props) => {
   switch (slug) {
-    case "indigo":
+    case "aizome":
       return (
         <DyedCloth variant="hero" height={height}>
           {children}
