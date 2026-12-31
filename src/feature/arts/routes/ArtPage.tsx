@@ -39,7 +39,9 @@ export const ArtPage = ({ slug }: { slug: ArtSlug }) => {
                 <ruby className="[ruby-align:start]">
                   {art.title}
                   <rp>（</rp>
-                  <rt className="text-[10px] tracking-normal">{art.ruby}</rt>
+                  <rt className="relative top-px text-[7px] leading-none tracking-normal">
+                    {art.ruby}
+                  </rt>
                   <rp>）</rp>
                 </ruby>
               ) : (
